@@ -310,7 +310,7 @@ button {
   height: var(--topbar-h);
   position: sticky;
   top: 0;
-  z-index: 25;
+  z-index: 42;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   padding: 0 24px;
@@ -2692,7 +2692,7 @@ button {
   inset: 0;
   width: 100vw;
   height: 100vh;
-  z-index: 60;
+  z-index: 41;
   touch-action: none;
   cursor: crosshair;
   background: transparent;
@@ -2708,7 +2708,7 @@ button {
   bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
-  z-index: 65;
+  z-index: 55;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -3052,6 +3052,32 @@ button {
   }
   .draw-toolbar {
     bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 10px);
+    width: calc(100vw - 20px);
+    max-width: 390px;
+    border-radius: 16px;
+    padding: 8px 10px;
+    flex-direction: column;
+    gap: 6px;
+    white-space: normal;
+    overflow-x: visible;
+  }
+  .draw-divider {
+    display: none;
+  }
+  .draw-group {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .draw-tool-btn {
+    height: 30px;
+    padding: 0 9px;
+    font-size: 11.5px;
+  }
+  .draw-color-btn {
+    width: 30px;
+    height: 30px;
   }
 }
 
