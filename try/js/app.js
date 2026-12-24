@@ -241,7 +241,7 @@
         <ul>
           <li><strong>購入を復元したい：</strong>「設定・購入管理」または購入画面の「購入を復元する」ボタンをタップしてください。同じApple IDでサインインしていれば追加課金なしで復元されます。</li>
           <li><strong>機種変更時のデータ移行：</strong>「設定・購入管理」→「バックアップをJSONで書き出す」でファイルを保存し、新しい端末で読み込んでください。</li>
-          <li><strong>手書きメモの下の画面を押したい：</strong>手書きツールバーの「👆 入力操作」ボタンを押すと、書いたメモを残したまま下の問題や電卓を操作できます。</li>
+          <li><strong>手書きメモの使い方：</strong>「✏️ 計算メモ」ボタンを押すと画面下に方眼ノートが開きます。上の問題を見ながら計算でき、「⌨️ テキスト」タブでキーボード入力にも切り替えられます。</li>
         </ul>
         <h3>お問い合わせ窓口</h3>
         <p>メール：<a href="mailto:ramuza0113@gmail.com">ramuza0113@gmail.com</a></p>
@@ -1265,7 +1265,10 @@
             <button type="button" class="btn btn-ghost btn-sm" id="exit-quiz-btn">← 一覧へ戻る</button>
             <div style="font-size:15px;font-weight:800;margin-top:4px;">${esc(s.title)}</div>
           </div>
-          <span class="pill primary">第 ${s.index + 1} 問 / ${s.questions.length} 問</span>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" data-open-scratchpad="1">✏️ 計算メモ</button>
+            <span class="pill primary">第 ${s.index + 1} 問 / ${s.questions.length} 問</span>
+          </div>
         </div>
 
         <article class="question-card">
@@ -1617,7 +1620,10 @@
           <button type="button" class="btn btn-outline btn-sm" id="toggle-mock-pause-btn">${mockSession.paused ? "▶ 再開" : "⏸ 一時停止"}</button>
           <button type="button" class="btn btn-ghost btn-sm" id="toggle-mock-flag-btn">${mockSession.flags[sec.id] ? "🚩 見直しフラグ解除" : "🏳 この大問にフラグ"}</button>
         </div>
-        <button type="button" class="btn btn-success btn-sm" id="submit-mock-btn">採点して提出する</button>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" data-open-scratchpad="1">✏️ 計算メモ</button>
+          <button type="button" class="btn btn-success btn-sm" id="submit-mock-btn">採点して提出する</button>
+        </div>
       </div>
       <div style="font-size:13px;font-weight:700;color:var(--text-muted);margin-bottom:8px;">受験中：${esc(activeExam.title)}</div>
       <div class="exam-tabs">${tabs}</div>
@@ -1870,6 +1876,12 @@
       return;
     }
 
+    const scratchBtn = e.target.closest("[data-open-scratchpad]");
+    if (scratchBtn) {
+      if (window.BokiHandwriting) window.BokiHandwriting.toggle();
+      return;
+    }
+
     const tutoTab = e.target.closest("[data-tuto-step]");
     if (tutoTab) {
       tutoStep = Number(tutoTab.dataset.tutoStep);
@@ -2055,8 +2067,8 @@
         break;
       case "tuto-try-draw-btn":
         closeTutorialModal();
-        if (window.BokiHandwriting) window.BokiHandwriting.open();
-        showToast("自由に書いてみましょう！「👆 入力操作」で下の画面も触れます");
+        if (window.BokiHandwriting) window.BokiHandwriting.open("draw");
+        showToast("方眼シートに指やペンで書いてみましょう！上の画面もそのまま操作できます");
         break;
       case "tuto-try-calc-btn":
         closeTutorialModal();
@@ -2252,16 +2264,7 @@
           showToast("先に金額の入力欄をクリックしてください");
         }
         break;
-      case "toggle-memo-btn": {
-        const p = $("#memo-panel");
-        p.hidden = !p.hidden;
-        idTarget.classList.toggle("active", !p.hidden);
-        break;
-      }
-      case "close-memo-btn":
-        $("#memo-panel").hidden = true;
-        $("#toggle-memo-btn").classList.remove("active");
-        break;
+
       case "clear-memo-btn":
         $("#memo-textarea").value = "";
         state.memo = "";
@@ -2413,23 +2416,22 @@
     } else if (tutoStep === 2) {
       container.innerHTML = `
         <div class="tuto-slide-card">
-          <h3 class="tuto-slide-title">紙の計算用紙は不要！Apple Pencil / 指で直接書ける手書きメモ</h3>
-          <p class="tuto-slide-lead">右上の<strong>「✏️ 手書き」</strong>を押すと、問題画面の上にそのままT字勘定や原価ボックスを書き込めます。</p>
+          <h3 class="tuto-slide-title">方眼計算用紙でラクラク計算！手書き ⇔ テキスト統合メモ</h3>
+          <p class="tuto-slide-lead">右上の<strong>「✏️ 計算メモ」</strong>（問題画面内のボタンでもOK）を押すと、画面下に<strong>方眼ノート</strong>が開きます。</p>
           <div class="tuto-mock-canvas">
             <div class="tuto-mock-sketch">[仕掛品ボックス]
 月初  100 (100%) ｜ 完成  400 (100%)
 当月  450        ｜ 月末  150 ( 60%)</div>
             <div class="tuto-mock-toolbar">
-              <span>●黒</span><span>●青</span><span>●赤</span><span>🧽 消す</span>
-              <span class="pill primary">👆 入力操作</span>
-              <span>↩ 戻す</span>
+              <span class="pill primary">✏️ 手書き</span><span>⌨️ テキスト</span>
+              <span>●黒</span><span>●青</span><span>●赤</span><span>🧽 消しゴム</span>
             </div>
           </div>
           <div class="welcome-pc-tip">
-            <strong>✨ いちばん便利なワザ：</strong>「<strong>👆 入力操作</strong>」ボタンを押すと、書いたメモを画面に残したまま、下の解答欄や電卓をそのまま操作できます！（もう一度「✏️ 描く」を押せば追記できます）
+            <strong>✨ 迷わない設計：</strong>上の問題を見ながら下の<strong>マス目シート</strong>に指や Apple Pencil で書けます。キーボードでメモしたいときは<strong>「⌨️ テキスト」</strong>タブへワンタップ切替！
           </div>
           <div class="tuto-action-row">
-            <button type="button" class="btn btn-outline btn-sm" id="tuto-try-draw-btn">✏️ 今すぐ手書きメモを試してみる</button>
+            <button type="button" class="btn btn-outline btn-sm" id="tuto-try-draw-btn">✏️ 方眼計算メモを実際に開く</button>
           </div>
         </div>`;
     } else if (tutoStep === 3) {

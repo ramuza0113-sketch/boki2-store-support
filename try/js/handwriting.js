@@ -1,13 +1,22 @@
 (function () {
   "use strict";
 
+  let panel = null;
+  let canvasWrap = null;
   let canvas = null;
   let ctx = null;
   let toolbar = null;
+  let watermark = null;
   let toggleBtn = null;
+  let tabDraw = null;
+  let tabText = null;
+  let paneDraw = null;
+  let paneText = null;
+  let sizeBtn = null;
 
   let isOpen = false;
-  let isPassthrough = false;
+  let activeTab = "draw"; // "draw" | "text"
+  let isExpanded = false;
   let isDrawing = false;
   let mode = "pen"; // "pen" | "eraser"
   let penColor = "#111827";
@@ -15,7 +24,6 @@
   let eraserWidth = 24;
 
   // Stroke stack for undo & high-DPI redraw
-  // Each stroke: { mode, color, width, points: [{ x, y, pressure }] }
   let strokes = [];
   let activeStroke = null;
   let dpr = 1;
@@ -28,9 +36,10 @@
   }
 
   function resizeCanvas() {
-    if (!canvas || !ctx) return;
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    if (!canvas || !ctx || !canvasWrap || !isOpen || activeTab !== "draw") return;
+    const rect = canvasWrap.getBoundingClientRect();
+    const w = Math.max(1, Math.floor(rect.width));
+    const h = Math.max(1, Math.floor(rect.height));
     dpr = Math.min(window.devicePixelRatio || 1, 3);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
@@ -91,15 +100,22 @@
   }
 
   function getPoint(e) {
+    const rect = canvas.getBoundingClientRect();
     return {
-      x: e.clientX,
-      y: e.clientY,
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
       pressure: e.pressure && e.pressure > 0 ? e.pressure : 0.5
     };
   }
 
+  function updateWatermark() {
+    if (watermark) {
+      watermark.hidden = strokes.length > 0 || activeStroke !== null;
+    }
+  }
+
   function onPointerDown(e) {
-    if (!isOpen || isPassthrough) return;
+    if (!isOpen || activeTab !== "draw") return;
     if (e.button !== 0 && e.pointerType === "mouse") return;
     e.preventDefault();
     isDrawing = true;
@@ -117,6 +133,7 @@
       width,
       points: [getPoint(e)]
     };
+    updateWatermark();
     drawStroke(activeStroke);
   }
 
@@ -124,7 +141,6 @@
     if (!isDrawing || !activeStroke) return;
     e.preventDefault();
     activeStroke.points.push(getPoint(e));
-    // Redraw latest segment cleanly
     const pts = activeStroke.points;
     if (pts.length >= 2) {
       ctx.save();
@@ -163,41 +179,51 @@
   }
 
   function updateUI() {
-    if (!canvas || !toolbar) return;
-    canvas.hidden = !isOpen;
-    toolbar.hidden = !isOpen;
-    canvas.classList.toggle("passthrough", isPassthrough);
+    if (!panel) return;
+    panel.hidden = !isOpen;
+    panel.classList.toggle("expanded", isExpanded);
+    document.body.classList.toggle("scratchpad-open", isOpen);
+
+    if (tabDraw) {
+      tabDraw.classList.toggle("active", activeTab === "draw");
+      tabDraw.setAttribute("aria-selected", activeTab === "draw" ? "true" : "false");
+    }
+    if (tabText) {
+      tabText.classList.toggle("active", activeTab === "text");
+      tabText.setAttribute("aria-selected", activeTab === "text" ? "true" : "false");
+    }
+    if (paneDraw) paneDraw.hidden = activeTab !== "draw";
+    if (paneText) paneText.hidden = activeTab !== "text";
+    if (sizeBtn) sizeBtn.textContent = isExpanded ? "⤡ 半分" : "⤢ 広く";
+
     if (toggleBtn) {
       toggleBtn.classList.toggle("active", isOpen);
       toggleBtn.classList.toggle("draw-active-topbtn", isOpen);
       toggleBtn.innerHTML = isOpen
         ? '<span aria-hidden="true">✕</span><span class="tool-label-force">閉じる</span>'
-        : '<span aria-hidden="true">✏️</span><span class="tool-label">手書き</span>';
-      toggleBtn.title = isOpen ? "手書きメモを閉じる" : "手書き計算メモ（Apple Pencil対応）";
+        : '<span aria-hidden="true">✏️</span><span class="tool-label">計算メモ</span>';
+      toggleBtn.title = isOpen ? "計算メモを閉じる" : "計算メモ（手書き方眼ノート＆テキスト）";
     }
 
-    toolbar.querySelectorAll("[data-draw-color]").forEach((btn) => {
-      const c = btn.dataset.drawColor;
-      btn.classList.toggle("active", mode === "pen" && !isPassthrough && penColor === c);
-    });
-    const eraserBtn = toolbar.querySelector("#draw-eraser-btn");
-    if (eraserBtn) eraserBtn.classList.toggle("active", mode === "eraser" && !isPassthrough);
-
-    const passBtn = toolbar.querySelector("#draw-passthrough-btn");
-    if (passBtn) {
-      passBtn.classList.toggle("active", isPassthrough);
-      passBtn.innerHTML = isPassthrough ? "<span>✏️ 描く</span>" : "<span>👆 入力操作</span>";
-      passBtn.title = isPassthrough ? "手書きモードに戻る" : "メモを残したまま下の問題を操作する";
+    if (toolbar) {
+      toolbar.querySelectorAll("[data-draw-color]").forEach((btn) => {
+        btn.classList.toggle("active", mode === "pen" && penColor === btn.dataset.drawColor);
+      });
+      const eraserBtn = toolbar.querySelector("#draw-eraser-btn");
+      if (eraserBtn) eraserBtn.classList.toggle("active", mode === "eraser");
+      const undoBtn = toolbar.querySelector("#draw-undo-btn");
+      if (undoBtn) undoBtn.disabled = strokes.length === 0;
     }
 
-    const undoBtn = toolbar.querySelector("#draw-undo-btn");
-    if (undoBtn) undoBtn.disabled = strokes.length === 0;
+    updateWatermark();
+    if (isOpen && activeTab === "draw") {
+      requestAnimationFrame(resizeCanvas);
+    }
   }
 
-  function open() {
+  function open(tab) {
     isOpen = true;
-    isPassthrough = false;
-    resizeCanvas();
+    if (tab === "draw" || tab === "text") activeTab = tab;
     updateUI();
   }
 
@@ -228,39 +254,55 @@
   }
 
   function init() {
+    panel = document.getElementById("scratchpad-panel");
+    canvasWrap = document.getElementById("sp-canvas-wrap");
     canvas = document.getElementById("handwriting-canvas");
     toolbar = document.getElementById("draw-toolbar");
+    watermark = document.getElementById("sp-watermark");
     toggleBtn = document.getElementById("toggle-draw-btn");
-    if (!canvas || !toolbar) return;
+    tabDraw = document.getElementById("sp-tab-draw");
+    tabText = document.getElementById("sp-tab-text");
+    paneDraw = document.getElementById("sp-pane-draw");
+    paneText = document.getElementById("sp-pane-text");
+    sizeBtn = document.getElementById("sp-size-btn");
+    if (!panel || !canvas || !canvasWrap) return;
 
     ctx = canvas.getContext("2d");
-    resizeCanvas();
 
-    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("resize", () => {
+      if (isOpen && activeTab === "draw") resizeCanvas();
+    });
+
     canvas.addEventListener("pointerdown", onPointerDown, { passive: false });
     canvas.addEventListener("pointermove", onPointerMove, { passive: false });
     canvas.addEventListener("pointerup", onPointerUp);
     canvas.addEventListener("pointercancel", onPointerUp);
 
-    toolbar.addEventListener("click", (e) => {
+    panel.addEventListener("click", (e) => {
       const colorBtn = e.target.closest("[data-draw-color]");
       if (colorBtn) {
         penColor = colorBtn.dataset.drawColor;
         mode = "pen";
-        isPassthrough = false;
         updateUI();
         return;
       }
       const btn = e.target.closest("button[id]");
       if (!btn) return;
       switch (btn.id) {
-        case "draw-eraser-btn":
-          mode = "eraser";
-          isPassthrough = false;
+        case "sp-tab-draw":
+          activeTab = "draw";
           updateUI();
           break;
-        case "draw-passthrough-btn":
-          isPassthrough = !isPassthrough;
+        case "sp-tab-text":
+          activeTab = "text";
+          updateUI();
+          break;
+        case "sp-size-btn":
+          isExpanded = !isExpanded;
+          updateUI();
+          break;
+        case "draw-eraser-btn":
+          mode = "eraser";
           updateUI();
           break;
         case "draw-undo-btn":
@@ -275,7 +317,7 @@
       }
     });
 
-    // Redraw ink when theme changes so black ink stays visible on dark mode
+    // Redraw ink when theme changes so black ink stays visible in dark mode
     const mo = new MutationObserver(() => redrawAll());
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
