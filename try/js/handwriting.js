@@ -167,7 +167,14 @@
     canvas.hidden = !isOpen;
     toolbar.hidden = !isOpen;
     canvas.classList.toggle("passthrough", isPassthrough);
-    if (toggleBtn) toggleBtn.classList.toggle("active", isOpen);
+    if (toggleBtn) {
+      toggleBtn.classList.toggle("active", isOpen);
+      toggleBtn.classList.toggle("draw-active-topbtn", isOpen);
+      toggleBtn.innerHTML = isOpen
+        ? '<span aria-hidden="true">✕</span><span class="tool-label-force">閉じる</span>'
+        : '<span aria-hidden="true">✏️</span><span class="tool-label">手書き</span>';
+      toggleBtn.title = isOpen ? "手書きメモを閉じる" : "手書き計算メモ（Apple Pencil対応）";
+    }
 
     toolbar.querySelectorAll("[data-draw-color]").forEach((btn) => {
       const c = btn.dataset.drawColor;

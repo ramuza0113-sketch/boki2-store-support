@@ -2705,7 +2705,8 @@ button {
 
 .draw-toolbar {
   position: fixed;
-  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px) + 8px);
+  bottom: auto;
   left: 50%;
   transform: translateX(-50%);
   z-index: 55;
@@ -2786,11 +2787,24 @@ button {
   cursor: not-allowed;
 }
 
-.draw-close-btn {
-  padding: 0 10px;
-  background: var(--danger-soft);
-  color: var(--danger);
-  border-color: transparent;
+.draw-tool-btn.draw-close-btn {
+  padding: 0 11px;
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+.tool-btn.draw-active-topbtn,
+.tool-btn.draw-active-topbtn:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.tool-label-force {
+  display: inline;
+  font-size: 12px;
+  font-weight: 800;
 }
 
 /* PRO / 無料公開 バッジ・ボタン */
@@ -3051,7 +3065,8 @@ button {
     grid-template-columns: 1fr;
   }
   .draw-toolbar {
-    bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 10px);
+    top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px) + 6px);
+    bottom: auto;
     width: calc(100vw - 20px);
     max-width: 390px;
     border-radius: 16px;
