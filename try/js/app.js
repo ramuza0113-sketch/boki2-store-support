@@ -29,17 +29,38 @@
     };
   }
 
+  function migrateProgressState(st) {
+    if (!st || !st.progress) return st;
+    let changed = false;
+    Object.keys(st.progress).forEach((qid) => {
+      const p = st.progress[qid];
+      if (p && p.status === "review1" && p.attempts === 1 && p.consecutiveCorrect >= 1 && p.lastConfidence !== "low") {
+        p.status = "mastered";
+        p.consecutiveCorrect = 2;
+        changed = true;
+      }
+    });
+    if (changed) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+      } catch (e) {
+        // ignore storage quota errors
+      }
+    }
+    return st;
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultState();
       const parsed = JSON.parse(raw);
       const base = defaultState();
-      return Object.assign(base, parsed, {
+      return migrateProgressState(Object.assign(base, parsed, {
         studyDays: parsed.studyDays || {},
         celebrated: parsed.celebrated || {},
         reviewPromptedMilestones: parsed.reviewPromptedMilestones || {}
-      });
+      }));
     } catch (e) {
       return defaultState();
     }
@@ -100,7 +121,7 @@
   let activeLessonId = null;
   let activeSlideIndex = 0;
 
-  let reviewFilter = "all";
+  let reviewFilter = "pending";
   let reviewShuffle = true;
 
   let quizSession = null;
@@ -478,10 +499,10 @@
 
     const badge = $("#nav-review-badge");
     const bBadge = $("#bottom-review-badge");
-    if (st.review0 > 0) {
-      badge.textContent = st.review0;
+    if (st.needsReview > 0) {
+      badge.textContent = st.needsReview;
       badge.hidden = false;
-      bBadge.textContent = st.review0;
+      bBadge.textContent = st.needsReview;
       bBadge.hidden = false;
     } else {
       badge.hidden = true;
@@ -640,13 +661,13 @@
         </div>
         <div class="stat-card">
           <div class="stat-label">要復習（未克服）</div>
-          <div class="stat-value ${st.review0 > 0 ? "danger" : "success"}">${st.review0}<span style="font-size:15px;font-weight:700;color:var(--text-subtle);"> 問</span></div>
-          <div class="stat-sub">定着確認待ち ${st.review1}問</div>
+          <div class="stat-value ${st.needsReview > 0 ? "danger" : "success"}">${st.needsReview}<span style="font-size:15px;font-weight:700;color:var(--text-subtle);"> 問</span></div>
+          <div class="stat-sub">要復習 ${st.review0}問・確認待ち ${st.review1}問</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">マスター済み問題</div>
           <div class="stat-value success">${st.mastered}<span style="font-size:15px;font-weight:700;color:var(--text-subtle);"> / ${st.totalQuestions}</span></div>
-          <div class="stat-sub">2回連続正解（自信あり）</div>
+          <div class="stat-sub">一発正解 or 復習卒業</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">直近CBT模試</div>
@@ -656,13 +677,13 @@
       </section>
 
       <section class="home-two-col">
-        <div class="card review-alert-card ${st.review0 === 0 ? "clear" : ""}">
+        <div class="card review-alert-card ${st.needsReview === 0 ? "clear" : ""}">
           <div>
-            <h3 class="section-title">${st.review0 > 0 ? `🔁 今日の復習が ${st.review0}問 あります` : "✨ 現在の要復習はゼロです！"}</h3>
-            <p class="section-sub">${st.review0 > 0 ? "数字シャッフルONなら、答えを丸暗記せず本質的に克服できます。" : "新しい単元のステップ学習や、特訓道場に挑戦しましょう。"}</p>
+            <h3 class="section-title">${st.needsReview > 0 ? `🔁 復習対象が ${st.needsReview}問 あります` : "✨ 現在の要復習はゼロです！"}</h3>
+            <p class="section-sub">${st.needsReview > 0 ? "数字シャッフルONなら、答えを丸暗記せず本質的に克服できます。" : "新しい単元のステップ学習や、特訓道場に挑戦しましょう。"}</p>
           </div>
-          <button class="btn ${st.review0 > 0 ? "btn-primary" : "btn-outline"}" type="button" data-go-view="review">
-            ${st.review0 > 0 ? "今すぐ復習する" : "復習ボックスを見る"}
+          <button class="btn ${st.needsReview > 0 ? "btn-primary" : "btn-outline"}" type="button" data-go-view="review">
+            ${st.needsReview > 0 ? "今すぐ復習する" : "復習ボックスを見る"}
           </button>
         </div>
 
@@ -1101,8 +1122,11 @@
     if (!isCorrect || lowConfidence) {
       next.status = "review0";
       next.consecutiveCorrect = 0;
+    } else if (!prev.status || prev.status === "unseen" || prev.status === "mastered") {
+      next.status = "mastered";
+      next.consecutiveCorrect = Math.max(2, (prev.consecutiveCorrect || 0) + 1);
     } else {
-      next.consecutiveCorrect = prev.consecutiveCorrect + 1;
+      next.consecutiveCorrect = (prev.consecutiveCorrect || 0) + 1;
       next.status = next.consecutiveCorrect >= 2 ? "mastered" : "review1";
     }
     state.progress[questionId] = next;
@@ -1324,10 +1348,19 @@
 
   /* ================= SMART REVIEW VIEW ================= */
   function renderReviewView() {
-    const items = App.questions
+    const allWithProgress = App.questions
       .map((q) => ({ q, p: state.progress[q.id] }))
-      .filter((x) => x.p)
-      .filter((x) => reviewFilter === "all" || x.p.status === reviewFilter);
+      .filter((x) => x.p);
+
+    const r0Count = allWithProgress.filter((x) => x.p.status === "review0").length;
+    const r1Count = allWithProgress.filter((x) => x.p.status === "review1").length;
+    const pendingCount = r0Count + r1Count;
+    const masteredCount = allWithProgress.filter((x) => x.p.status === "mastered").length;
+
+    const items = allWithProgress.filter((x) => {
+      if (reviewFilter === "pending") return x.p.status === "review0" || x.p.status === "review1";
+      return x.p.status === reviewFilter;
+    });
 
     const statusOrder = { review0: 0, review1: 1, mastered: 2 };
     items.sort((a, b) => statusOrder[a.p.status] - statusOrder[b.p.status]);
@@ -1337,9 +1370,9 @@
       ? items.map(({ q, p }) => {
           const preview = resolveQuestion(q, false);
           const pill = p.status === "mastered"
-            ? `<span class="pill success">マスター済み</span>`
+            ? `<span class="pill success">マスター卒業</span>`
             : p.status === "review1"
-              ? `<span class="pill warning">定着確認待ち</span>`
+              ? `<span class="pill warning">定着確認・あと1回</span>`
               : `<span class="pill danger">要復習</span>`;
           return `
             <div class="review-item">
@@ -1358,21 +1391,28 @@
               </div>
             </div>`;
         }).join("")
-      : `<div class="card" style="text-align:center;padding:36px 20px;">
-          <div style="font-size:32px;margin-bottom:8px;">🌱</div>
-          <h3 class="section-title">該当する復習データはまだありません</h3>
-          <p class="muted-text">テストや特訓道場を解くと、間違えた問題や「自信なし」にチェックした問題が自動でここに入ります。</p>
-          <button type="button" class="btn btn-primary" data-go-view="practice">テスト・道場を解いてみる</button>
-        </div>`;
+      : (reviewFilter !== "mastered" && masteredCount > 0
+          ? `<div class="card" style="text-align:center;padding:36px 20px;">
+              <div style="font-size:32px;margin-bottom:8px;">✨</div>
+              <h3 class="section-title">現在、復習が必要な問題はありません！</h3>
+              <p class="muted-text">一発正解した問題や復習を卒業した問題（${masteredCount}問）は「マスター卒業」タブに記録されています。間違えた問題や「自信なし」にチェックした問題だけがここに入ります。</p>
+              <button type="button" class="btn btn-primary" data-go-view="practice">新しい問題に挑戦する</button>
+            </div>`
+          : `<div class="card" style="text-align:center;padding:36px 20px;">
+              <div style="font-size:32px;margin-bottom:8px;">🌱</div>
+              <h3 class="section-title">該当する復習データはまだありません</h3>
+              <p class="muted-text">テストや特訓道場を解くと、間違えた問題や「自信なし」にチェックした問題が自動でここに入ります。</p>
+              <button type="button" class="btn btn-primary" data-go-view="practice">テスト・道場を解いてみる</button>
+            </div>`);
 
     return `
       <div class="review-controls">
         <div class="filter-group">
           ${[
-            ["all", "すべて"],
-            ["review0", "要復習（Lv.0）"],
-            ["review1", "定着確認待ち（Lv.1）"],
-            ["mastered", "マスター済み"]
+            ["pending", `復習対象（${pendingCount}）`],
+            ["review0", `要復習（${r0Count}）`],
+            ["review1", `定着確認・あと1回（${r1Count}）`],
+            ["mastered", `マスター卒業（${masteredCount}）`]
           ].map(([k, lbl]) => `<button type="button" class="btn-chip ${reviewFilter === k ? "active" : ""}" data-review-filter="${k}">${lbl}</button>`).join("")}
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
@@ -1858,7 +1898,7 @@
       reader.onload = () => {
         try {
           const imported = JSON.parse(String(reader.result));
-          state = Object.assign(defaultState(), imported);
+          state = migrateProgressState(Object.assign(defaultState(), imported));
           saveState();
           $("#memo-textarea").value = state.memo || "";
           updateGlobalChrome();
@@ -2224,7 +2264,7 @@
           .filter((q) => {
             const p = state.progress[q.id];
             if (!p || p.status === "mastered" || !isLessonUnlocked(q.lessonId)) return false;
-            return reviewFilter === "all" || p.status === reviewFilter;
+            return reviewFilter === "pending" || reviewFilter === "all" || p.status === reviewFilter;
           })
           .map((q) => q.id);
         startReviewSession(ids);
