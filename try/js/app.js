@@ -23,7 +23,9 @@
       welcomeSeen: false,
       studyDays: {},
       examDate: "",
-      celebrated: {}
+      celebrated: {},
+      reviewPromptedMilestones: {},
+      lastReviewPromptAt: null
     };
   }
 
@@ -35,7 +37,8 @@
       const base = defaultState();
       return Object.assign(base, parsed, {
         studyDays: parsed.studyDays || {},
-        celebrated: parsed.celebrated || {}
+        celebrated: parsed.celebrated || {},
+        reviewPromptedMilestones: parsed.reviewPromptedMilestones || {}
       });
     } catch (e) {
       return defaultState();
@@ -111,6 +114,7 @@
 
   let tutoStep = 0;
   let tutoDemoTransferred = false;
+  let pendingReviewMilestone = null;
 
   // DOM shortcuts
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -1134,7 +1138,26 @@
     return added;
   }
 
-  function openCelebrationModal(emoji, badge, title, message) {
+  function maybeRequestNativeReview(milestoneKey) {
+    if (!milestoneKey) return;
+    state.reviewPromptedMilestones = state.reviewPromptedMilestones || {};
+    if (state.reviewPromptedMilestones[milestoneKey]) return;
+    if (state.lastReviewPromptAt) {
+      const elapsed = Date.now() - Date.parse(state.lastReviewPromptAt);
+      if (!isNaN(elapsed) && elapsed < 14 * 24 * 60 * 60 * 1000) return;
+    }
+    state.reviewPromptedMilestones[milestoneKey] = true;
+    state.lastReviewPromptAt = new Date().toISOString();
+    saveState();
+    setTimeout(() => {
+      if (Store && typeof Store.requestReview === "function") {
+        Store.requestReview();
+      }
+    }, 450);
+  }
+
+  function openCelebrationModal(emoji, badge, title, message, reviewMilestoneKey = null) {
+    pendingReviewMilestone = reviewMilestoneKey;
     $("#celeb-emoji").textContent = emoji || "🎉";
     $("#celeb-badge").textContent = badge || "マイルストーン達成！";
     $("#celeb-title").textContent = title || "おめでとうございます！";
@@ -1155,7 +1178,7 @@
       state.celebrated["all-done"] = true;
       state.celebrated[`stage-${stageId}`] = true;
       saveState();
-      openCelebrationModal("🏆", "全単元コンプリート！", `全${App.lessons.length}単元を制覇しました！`, "知識ゼロからここまでやり切ったのは本当にすごいです！あとは特訓道場と90分CBT模試で自信を固めましょう。");
+      openCelebrationModal("🏆", "全単元コンプリート！", `全${App.lessons.length}単元を制覇しました！`, "知識ゼロからここまでやり切ったのは本当にすごいです！あとは特訓道場と90分CBT模試で自信を固めましょう。", "all-done");
       return;
     }
 
@@ -1170,7 +1193,7 @@
         4: "決算整理・税効果・純資産までクリア！残るはいよいよ連結会計だけ！",
         5: "難所の連結会計を攻略！全単元制覇はもう目の前です！"
       };
-      openCelebrationModal("🎉", `Stage ${stageId} クリア！`, `${stObj ? stObj.shortName : `Stage ${stageId}`} を制覇しました！`, msgs[stageId] || "素晴らしいペースです！");
+      openCelebrationModal("🎉", `Stage ${stageId} クリア！`, `${stObj ? stObj.shortName : `Stage ${stageId}`} を制覇しました！`, msgs[stageId] || "素晴らしいペースです！", `stage-${stageId}`);
     }
   }
 
@@ -1456,7 +1479,7 @@
     updateGlobalChrome();
     renderCurrentView();
     if (passed) {
-      openCelebrationModal("🎊", "合格ライン突破！", `${totalScore}点 / 100点 おめでとう！`, `${exam.title} で合格基準（70点以上）を達成しました！`);
+      openCelebrationModal("🎊", "合格ライン突破！", `${totalScore}点 / 100点 おめでとう！`, `${exam.title} で合格基準（70点以上）を達成しました！`, "mock-pass");
     }
     window.scrollTo({ top: 0, behavior: "instant" });
   }
@@ -2295,9 +2318,13 @@
       case "tuto-skip-btn":
         closeTutorialModal();
         break;
-      case "close-celeb-modal-btn":
+      case "close-celeb-modal-btn": {
         $("#celebration-modal").hidden = true;
+        const ms = pendingReviewMilestone;
+        pendingReviewMilestone = null;
+        if (ms) maybeRequestNativeReview(ms);
         break;
+      }
       case "close-data-modal-btn":
         $("#data-modal").hidden = true;
         break;

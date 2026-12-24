@@ -194,6 +194,19 @@
     return true;
   }
 
+  async function requestReview() {
+    const plugin = getNativePlugin();
+    if (plugin && typeof plugin.requestReview === "function") {
+      try {
+        await plugin.requestReview();
+        return { ok: true, native: true };
+      } catch (e) {
+        return { ok: false, native: true };
+      }
+    }
+    return { ok: true, native: false };
+  }
+
   function onChange(cb) {
     if (typeof cb !== "function") return () => {};
     listeners.add(cb);
@@ -214,6 +227,7 @@
     purchasePro,
     restorePurchases,
     resetSandboxPro,
+    requestReview,
     onChange
   };
 })();
