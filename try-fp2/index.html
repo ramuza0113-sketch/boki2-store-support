@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="FP2級マスター" />
+  <title>FP2級マスター｜合格デスク・肢別ジャッジ・CBT模試</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-1024.png" />
+  <link rel="stylesheet" href="css/styles.css?v=1" />
+</head>
+<body class="fp2-body">
+  <div class="exec-shell">
+    <!-- エグゼクティブ・トップバー（スレートネイビー×シャンパンゴールド） -->
+    <header class="exec-topbar">
+      <div class="topbar-left">
+        <button class="exec-brand-btn" data-view="home" type="button" aria-label="合格デスクへ戻る">
+          <span class="exec-brand-badge">FP2</span>
+          <span class="exec-brand-meta">
+            <span class="exec-brand-name">FP2級マスター</span>
+            <span class="exec-plan-chip" id="header-plan-pill">無料体験中</span>
+          </span>
+        </button>
+      </div>
+
+      <nav class="exec-nav" aria-label="メインナビゲーション">
+        <button class="exec-nav-item active" data-view="home" type="button">🏛️ 合格デスク</button>
+        <button class="exec-nav-item" data-view="learn" type="button">📑 36単元図解 <span class="nav-count" id="nav-learn-meta">0/36</span></button>
+        <button class="exec-nav-item exec-judge" data-view="flash" type="button">🔍 肢別ジャッジ</button>
+        <button class="exec-nav-item" data-view="practice" type="button">💼 実技・演習 <span class="nav-badge" id="nav-review-badge" hidden>0</span></button>
+        <button class="exec-nav-item" data-view="mock" type="button">⏱️ CBT模試</button>
+      </nav>
+
+      <div class="topbar-tools">
+        <button class="tool-btn" id="toggle-draw-btn" type="button" title="計算メモ（手書き方眼ノート＆テキスト）">
+          <span aria-hidden="true">✏️</span><span class="tool-label">メモ</span>
+        </button>
+        <button class="tool-btn" id="toggle-cheat-btn" type="button" title="FP2級 重要公式・税制早見集">
+          <span aria-hidden="true">📐</span><span class="tool-label">公式集</span>
+        </button>
+        <button class="tool-btn" id="toggle-calc-btn" type="button" title="FP電卓">
+          <span aria-hidden="true">🧮</span><span class="tool-label">電卓</span>
+        </button>
+        <button class="tool-btn icon-only" id="toggle-theme-btn" type="button" title="テーマ切替" aria-label="ライト/ダークテーマ切替">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+        </button>
+        <button class="tool-btn icon-only" id="topbar-data-modal-btn" type="button" title="設定・購入管理" aria-label="設定・購入管理">
+          <span aria-hidden="true">⚙️</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="exec-main" id="main-content" tabindex="-1"></main>
+  </div>
+
+  <!-- モバイルボトムナビ -->
+  <nav class="exec-bottom-nav" aria-label="モバイルナビゲーション">
+    <button class="bottom-nav-item active" data-view="home" type="button">
+      <span aria-hidden="true">🏛️</span><span>デスク</span>
+    </button>
+    <button class="bottom-nav-item" data-view="learn" type="button">
+      <span aria-hidden="true">📑</span><span>図解</span>
+    </button>
+    <button class="bottom-nav-item bottom-judge" data-view="flash" type="button">
+      <span aria-hidden="true">🔍</span><span>肢別</span>
+    </button>
+    <button class="bottom-nav-item" data-view="practice" type="button">
+      <span aria-hidden="true">💼</span><span>演習・復習</span>
+      <span class="bottom-badge" id="bottom-review-badge" hidden>0</span>
+    </button>
+    <button class="bottom-nav-item" data-view="mock" type="button">
+      <span aria-hidden="true">⏱️</span><span>模試</span>
+    </button>
+  </nav>
+
+  <!-- 統合計算メモ（handwriting.js完全一致ID） -->
+  <section class="scratchpad-panel" id="scratchpad-panel" hidden aria-label="計算メモ">
+    <div class="scratchpad-toolbar">
+      <div class="sp-tabs" role="tablist" aria-label="メモ切替">
+        <button type="button" class="sp-tab active" id="sp-tab-draw" role="tab" aria-selected="true">✏️ 手書き</button>
+        <button type="button" class="sp-tab" id="sp-tab-text" role="tab" aria-selected="false">⌨️ テキスト</button>
+      </div>
+      <div class="sp-actions">
+        <button type="button" class="sp-btn" id="sp-size-btn" title="用紙の広さを切り替え">⤢ 広く</button>
+        <button type="button" class="sp-btn sp-close" id="draw-close-btn" title="計算メモを閉じる">✕ 閉じる</button>
+      </div>
+    </div>
+    <div class="sp-pane" id="sp-pane-draw">
+      <div class="sp-draw-tools" id="draw-toolbar" role="toolbar" aria-label="手書きツール">
+        <button type="button" class="sp-color active" data-draw-color="#111827" style="background:#111827;" aria-label="黒ペン"></button>
+        <button type="button" class="sp-color" data-draw-color="#1d4ed8" style="background:#1d4ed8;" aria-label="ネイビーブルーペン"></button>
+        <button type="button" class="sp-color" data-draw-color="#b45309" style="background:#b45309;" aria-label="ゴールドペン"></button>
+        <button type="button" class="sp-btn" id="draw-eraser-btn">🧽 消しゴム</button>
+        <button type="button" class="sp-btn" id="draw-undo-btn" disabled>↩ 戻す</button>
+        <button type="button" class="sp-btn danger" id="draw-clear-btn">🗑 全消去</button>
+      </div>
+      <div class="sp-canvas-wrap" id="sp-canvas-wrap">
+        <canvas id="handwriting-canvas"></canvas>
+        <div class="sp-watermark" id="sp-watermark">実技の多段階計算を手書きできます（指 / Apple Pencil 対応）</div>
+      </div>
+    </div>
+    <div class="sp-pane" id="sp-pane-text" hidden>
+      <div class="sp-draw-tools">
+        <button type="button" class="sp-btn" data-memo-tpl="sr">＋SR・PF</button>
+        <button type="button" class="sp-btn" data-memo-tpl="re">＋按分建ぺい</button>
+        <button type="button" class="sp-btn" data-memo-tpl="inh">＋貸家建付地</button>
+        <button type="button" class="sp-btn" data-memo-tpl="corp">＋法人・消費</button>
+        <button type="button" class="sp-btn danger" id="clear-memo-btn">消去</button>
+      </div>
+      <label class="sr-only" for="memo-textarea">下書きメモ入力欄</label>
+      <textarea id="memo-textarea" class="sp-text-area" placeholder="ポートフォリオ計算・建ぺい率按分・相続税評価額のメモ（自動保存）…"></textarea>
+    </div>
+  </section>
+
+  <!-- FP2級 公式集ドロワー -->
+  <aside class="side-drawer" id="cheat-drawer" hidden aria-label="FP2級公式集">
+    <div class="drawer-head">
+      <strong>📐 FP2級 重要公式・税制早見集</strong>
+      <button type="button" class="icon-close-btn" id="close-cheat-btn" aria-label="閉じる">✕</button>
+    </div>
+    <div class="drawer-body cheat-body">
+      <div class="cheat-section">
+        <h4>📈 金融・ポートフォリオ公式</h4>
+        <ul class="cheat-list">
+          <li><strong>シャープレシオ：</strong>(収益率 − 無リスク率) ÷ 標準偏差</li>
+          <li><strong>PBR：</strong>PER × ROE ／ <strong>サステナブル成長率：</strong>ROE × (1 − 配当性向)</li>
+          <li><strong>最終利回り：</strong>{表面利率 ＋ (償還 − 購入) ÷ 残存年数} ÷ 購入 × 100</li>
+          <li><strong>新NISA：</strong>年つみたて120万＋成長240万／生涯1,800万(成長1,200万)</li>
+        </ul>
+      </div>
+      <div class="cheat-section">
+        <h4>🧾 2026年 所得税・法人税・消費税</h4>
+        <ul class="cheat-list">
+          <li><strong>給与所得控除：</strong>最低 <strong>65万円</strong> ／ <strong>基礎控除(本則)：58万円</strong></li>
+          <li><strong>特定親族特別控除：</strong>19〜22歳／最高 <strong>63万円</strong></li>
+          <li><strong>交際費(中小)：</strong>年800万 or 接待飲食費50%／除外飲食費 <strong>1万円以下</strong></li>
+          <li><strong>法人税率(中小)：</strong>800万以下 <strong>15%</strong> ／ 超 <strong>23.2%</strong></li>
+          <li><strong>消費税：</strong>課税売上1,000万超／簡易課税 <strong>5,000万以下</strong>（2年継続）</li>
+        </ul>
+      </div>
+      <div class="cheat-section">
+        <h4>🏠 不動産按分・投資・借地</h4>
+        <ul class="cheat-list">
+          <li><strong>異種用途地域：</strong>建ぺい率・容積率＝<strong>面積の加重平均</strong></li>
+          <li><strong>防火＋準防火：</strong>原則、厳しい方（防火地域）を全体適用</li>
+          <li><strong>NOI利回り：</strong>(年間家賃 − 諸経費) ÷ (購入価額 ＋ 購入経費) × 100</li>
+          <li><strong>事業用定期借地：</strong>10年以上50年未満・<strong>公正証書必須</strong></li>
+        </ul>
+      </div>
+      <div class="cheat-section">
+        <h4>🏛️ 相続・貸家建付地・小規模宅地</h4>
+        <ul class="cheat-list">
+          <li><strong>貸家建付地：</strong>自用地 × (1 − 借地権 × 借家権 × 賃貸割合)</li>
+          <li><strong>小規模宅地：</strong>居住<strong>330㎡(80%)</strong>・事業<strong>400㎡(80%)</strong>・貸付<strong>200㎡(50%)</strong></li>
+          <li><strong>基礎控除：</strong>3,000万＋600万×法定相続人（放棄含）</li>
+          <li><strong>2割加算：</strong>一親等の血族(代襲孫含)・配偶者以外（孫養子対象）</li>
+          <li><strong>贈与：</strong>暦年7年加算(延長4年100万控除)／精算課税 年110万＋2,500万</li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <!-- FP電卓ドロワー -->
+  <aside class="calc-panel" id="calc-panel" hidden aria-label="FP電卓">
+    <div class="drawer-head">
+      <strong>🧮 FP電卓</strong>
+      <button type="button" class="icon-close-btn" id="close-calc-btn" aria-label="閉じる">✕</button>
+    </div>
+    <div class="calc-display" id="calc-display">0</div>
+    <div class="calc-sub" id="calc-expr">&nbsp;</div>
+    <div class="calc-grid">
+      <button type="button" data-calc="AC" class="calc-fn">AC</button>
+      <button type="button" data-calc="BS" class="calc-fn">⌫</button>
+      <button type="button" data-calc="SIGN" class="calc-fn">±</button>
+      <button type="button" data-calc="/" class="calc-op">÷</button>
+      <button type="button" data-calc="7">7</button>
+      <button type="button" data-calc="8">8</button>
+      <button type="button" data-calc="9">9</button>
+      <button type="button" data-calc="*" class="calc-op">×</button>
+      <button type="button" data-calc="4">4</button>
+      <button type="button" data-calc="5">5</button>
+      <button type="button" data-calc="6">6</button>
+      <button type="button" data-calc="-" class="calc-op">−</button>
+      <button type="button" data-calc="1">1</button>
+      <button type="button" data-calc="2">2</button>
+      <button type="button" data-calc="3">3</button>
+      <button type="button" data-calc="+" class="calc-op">＋</button>
+      <button type="button" data-calc="0">0</button>
+      <button type="button" data-calc="00">00</button>
+      <button type="button" data-calc=".">.</button>
+      <button type="button" data-calc="=" class="calc-eq">＝</button>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" id="calc-paste-btn" style="width:100%;margin-top:8px;">📋 計算結果を解答欄へ転記</button>
+  </aside>
+
+  <!-- 用語辞書ポップオーバー -->
+  <div class="glossary-popover" id="glossary-popover" hidden role="dialog" aria-label="用語解説">
+    <div class="gp-head">
+      <span class="gp-field" id="gp-field"></span>
+      <button type="button" class="icon-close-btn sm" id="close-gp-btn" aria-label="閉じる">✕</button>
+    </div>
+    <strong class="gp-term" id="gp-term"></strong>
+    <p class="gp-desc" id="gp-desc"></p>
+  </div>
+
+  <!-- 設定・購入管理モーダル -->
+  <div class="modal-backdrop" id="data-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="data-modal-title">
+      <div class="modal-header">
+        <h2 id="data-modal-title">⚙️ 設定・購入管理</h2>
+        <button class="icon-close-btn" id="close-data-modal-btn" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="pro-status-box" id="data-pro-status"></div>
+        <div class="settings-btn-list">
+          <button type="button" class="btn btn-gold" id="data-upgrade-btn">👑 フル版を解放（買い切り ¥1,000）</button>
+          <button type="button" class="btn btn-outline" id="data-restore-btn">🔄 購入を復元する</button>
+          <button type="button" class="btn btn-outline" id="open-tutorial-from-settings-btn">📘 使い方ツアーを見る</button>
+          <button type="button" class="btn btn-outline" id="export-data-btn">📤 バックアップをJSONで書き出す</button>
+          <label class="btn btn-outline file-label">
+            📥 バックアップを読み込む
+            <input type="file" id="import-data-input" accept="application/json" hidden />
+          </label>
+          <button type="button" class="btn btn-ghost danger-text" id="reset-data-btn">学習データを初期化する</button>
+        </div>
+        <p id="data-modal-msg" class="muted-small" style="margin-top:10px;"></p>
+        <div class="legal-links-inline">
+          <button type="button" class="link-btn" data-open-legal="privacy">プライバシーポリシー</button>
+          <span>・</span>
+          <button type="button" class="link-btn" data-open-legal="terms">利用規約</button>
+          <span>・</span>
+          <button type="button" class="link-btn" data-open-legal="support">サポート</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ペイウォールモーダル -->
+  <div class="modal-backdrop" id="paywall-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="paywall-title">
+      <div class="modal-header">
+        <div>
+          <span class="pill gold">👑 買い切り・追加課金なし</span>
+          <h2 id="paywall-title">FP2級マスター フル版を解放</h2>
+        </div>
+        <button class="icon-close-btn" id="close-paywall-btn" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted-small" id="paywall-reason"></p>
+        <ul class="paywall-perks">
+          <li>✅ 全6分野・<strong>36単元（180枚の図解スライド）</strong>すべて解放</li>
+          <li>✅ <strong>全216問</strong>（四答択一＋数字シャッフル実技計算）</li>
+          <li>✅ 6種の特訓道場＋<strong>CBT模試3回分（学科四択2回＋実技90分1回）</strong></li>
+          <li>✅ <strong>2026年度基準</strong>（交際費1万円・令和7年改正・7年加算対応）</li>
+          <li>✅ 一度買えばずっと使える<strong>買い切り型（月額サブスクなし）</strong></li>
+        </ul>
+        <button type="button" class="btn btn-gold btn-lg" id="purchase-pro-btn" style="width:100%;">🔓 フル版を解放して続ける（¥1,000）</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="restore-pro-btn" style="width:100%;margin-top:8px;">すでに購入済みの方：購入を復元する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 法務モーダル -->
+  <div class="modal-backdrop" id="legal-modal" hidden>
+    <div class="modal-dialog modal-lg" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+      <div class="modal-header">
+        <h2 id="legal-modal-title">ご案内</h2>
+        <button class="icon-close-btn" id="close-legal-modal-btn" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body" id="legal-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 初回チュートリアル -->
+  <div class="modal-backdrop" id="welcome-modal" hidden>
+    <div class="modal-dialog modal-lg" role="dialog" aria-modal="true" aria-labelledby="welcome-modal-title">
+      <div class="modal-header">
+        <div>
+          <span class="pill gold">📘 使い方ツアー</span>
+          <h2 id="welcome-modal-title">FP2級マスター 5つの武器</h2>
+        </div>
+        <button class="icon-close-btn" id="close-welcome-modal-btn" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="tuto-tabs" id="tuto-tabs">
+        <button type="button" class="tuto-tab active" data-tuto-step="0">1. 合格デスク</button>
+        <button type="button" class="tuto-tab" data-tuto-step="1">2. 肢別ジャッジ</button>
+        <button type="button" class="tuto-tab" data-tuto-step="2">3. 2級公式集</button>
+        <button type="button" class="tuto-tab" data-tuto-step="3">4. 実技メモ</button>
+        <button type="button" class="tuto-tab" data-tuto-step="4">5. 自動復習</button>
+      </div>
+      <div class="modal-body" id="tuto-slide-container"></div>
+      <div class="tuto-footer">
+        <button type="button" class="btn btn-ghost btn-sm" id="tuto-skip-btn">スキップ</button>
+        <div class="tuto-footer-right">
+          <button type="button" class="btn btn-outline" id="tuto-prev-btn" disabled>← 前へ</button>
+          <button type="button" class="btn btn-primary" id="tuto-next-btn">次へ →</button>
+          <button type="button" class="btn btn-gold" id="welcome-start-btn" hidden>さっそく無料ではじめる！</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- お祝いポップアップ -->
+  <div class="modal-backdrop" id="celebration-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="celeb-title">
+      <div class="modal-body celeb-body">
+        <div class="celeb-emoji" id="celeb-emoji">🎉</div>
+        <span class="pill ok" id="celeb-badge">達成！</span>
+        <h2 id="celeb-title">おめでとうございます！</h2>
+        <p id="celeb-message"></p>
+        <button type="button" class="btn btn-gold btn-lg" id="close-celeb-modal-btn">次へ進む</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script defer src="js/glossary.js?v=1"></script>
+  <script defer src="js/lessons-f1-f3.js?v=1"></script>
+  <script defer src="js/lessons-f4-f6.js?v=1"></script>
+  <script defer src="js/questions-f1-f3.js?v=1"></script>
+  <script defer src="js/questions-f4-f6.js?v=1"></script>
+  <script defer src="js/mock-exam.js?v=1"></script>
+  <script defer src="js/store-billing.js?v=1"></script>
+  <script defer src="js/handwriting.js?v=1"></script>
+  <script defer src="js/app.js?v=1"></script>
+</body>
+</html>
