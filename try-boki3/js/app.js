@@ -6,7 +6,9 @@
   const Store = window.BokiStore;
 
   const VIEW_TITLES = {
-    home: "ホーム",
+    home: "マップ",
+    flash: "フラッシュ",
+    practice: "演習・復習",
     learn: "ステップ学習（全30単元）",
     practice: "テスト・特訓道場",
     review: "スマート復習ボックス",
@@ -123,6 +125,14 @@
 
   let reviewFilter = "pending";
   let reviewShuffle = true;
+  let practiceSubTab = "hub";
+  let flashDeck = "lr";
+  let flashCards = [];
+  let flashIndex = 0;
+  let flashCombo = 0;
+  let flashMaxCombo = 0;
+  let flashScore = 0;
+  let flashAnswered = null;
 
   let quizSession = null;
   let mockSession = null;
@@ -467,24 +477,13 @@
     const pro = isPro();
     const status = Store ? Store.getStatus() : { displayPrice: "¥600", isNative: false };
 
-    $("#topbar-title").textContent = VIEW_TITLES[currentView] || "簿記3級マスター";
-    $("#nav-learn-meta").textContent = `${st.completedLessonsCount}/${st.totalLessons}`;
-    $("#sidebar-pct").textContent = `${st.lessonPct}%`;
-    $("#sidebar-progress-fill").style.width = `${st.lessonPct}%`;
+    const topTitle = $("#topbar-title");
+    if (topTitle) topTitle.textContent = VIEW_TITLES[currentView] || "簿記3級マスター";
+    const learnMeta = $("#nav-learn-meta");
+    if (learnMeta) learnMeta.textContent = `${st.completedLessonsCount}/${st.totalLessons}`;
 
-    const planLbl = $("#sidebar-plan-label");
-    if (planLbl) planLbl.textContent = pro ? "👑 フル版（解放済み）" : "無料お試し版（8単元）";
-
-    const proBtn = $("#sidebar-pro-btn");
-    if (proBtn) {
-      if (pro) {
-        proBtn.textContent = "✓ フル版 解放済み";
-        proBtn.classList.add("unlocked");
-      } else {
-        proBtn.textContent = `👑 フル版を解放（${status.displayPrice}）`;
-        proBtn.classList.remove("unlocked");
-      }
-    }
+    const planChip = $("#header-plan-pill");
+    if (planChip) planChip.textContent = pro ? "👑 フル版" : `無料体験・${status.displayPrice}`;
 
     const dataPlanName = $("#data-plan-name");
     const dataPaywallBtn = $("#data-open-paywall-btn");
@@ -500,28 +499,35 @@
     const badge = $("#nav-review-badge");
     const bBadge = $("#bottom-review-badge");
     if (st.needsReview > 0) {
-      badge.textContent = st.needsReview;
-      badge.hidden = false;
-      bBadge.textContent = st.needsReview;
-      bBadge.hidden = false;
+      if (badge) { badge.textContent = st.needsReview; badge.hidden = false; }
+      if (bBadge) { bBadge.textContent = st.needsReview; bBadge.hidden = false; }
     } else {
-      badge.hidden = true;
-      bBadge.hidden = true;
+      if (badge) badge.hidden = true;
+      if (bBadge) bBadge.hidden = true;
     }
 
-    $$(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === currentView));
-    $$(".bottom-nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === currentView));
+    const activeNavKey = currentView === "review" ? "practice" : currentView;
+    $$(".pill-nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === activeNavKey));
+    $$(".bottom-nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === activeNavKey));
 
     document.documentElement.setAttribute("data-theme", state.theme);
-    $("#theme-icon").textContent = state.theme === "dark" ? "☀️" : "🌙";
+    const themeIcon = $("#theme-icon");
+    if (themeIcon) themeIcon.textContent = state.theme === "dark" ? "☀️" : "🌙";
   }
 
   function navigate(view, opts = {}) {
     if (view === "learn" && opts.lessonId && !isLessonUnlocked(opts.lessonId)) {
-      openPaywall(`単元「${opts.lessonId}」はフル版で学習できます。まずは無料公開の8単元（1-1〜1-5 / 2-1〜2-3）をお試しください。`);
+      openPaywall(`単元「${opts.lessonId}」はフル版で学習できます。まずは無料公開の6単元（1-1〜1-5 / 2-1）をお試しください。`);
       return;
     }
-    currentView = view;
+    if (view === "review") {
+      currentView = "practice";
+      practiceSubTab = "review";
+      quizSession = null;
+    } else {
+      currentView = view;
+      if (view === "practice" && opts.subTab) practiceSubTab = opts.subTab;
+    }
     if (view === "learn" && opts.lessonId) {
       activeLessonId = opts.lessonId;
       activeSlideIndex = 0;
@@ -555,154 +561,149 @@
     let html = "";
     if (currentView === "home") html = renderHomeView();
     else if (currentView === "learn") html = activeLessonId ? renderLessonPlayer() : renderLearnList();
-    else if (currentView === "practice") html = quizSession ? renderQuizView() : renderPracticeHub();
-    else if (currentView === "review") html = renderReviewView();
-    else if (currentView === "mock") html = renderMockView();
+    else if (currentView === "flash") html = renderFlashView();
+    else if (currentView === "practice") {
+      if (quizSession) html = renderQuizView();
+      else {
+        const st = getStats();
+        const subtabs = `
+          <div class="practice-subtabs" role="tablist">
+            <button type="button" class="practice-subtab ${practiceSubTab === "hub" ? "active" : ""}" data-practice-sub="hub">🔥 特訓道場＆単元テスト</button>
+            <button type="button" class="practice-subtab ${practiceSubTab === "review" ? "active" : ""}" data-practice-sub="review">🔁 復習ボックス（${st.needsReview}）</button>
+          </div>`;
+        html = subtabs + (practiceSubTab === "review" ? renderReviewView() : renderPracticeHub());
+      }
+    } else if (currentView === "mock") html = renderMockView();
     main.innerHTML = html + renderFooterDisclaimer();
   }
 
-  /* ================= HOME VIEW ================= */
+  /* ================= HOME VIEW（今日の5分ミッション＆すごろくマップ） ================= */
   function renderHomeView() {
     const st = getStats();
     const pro = isPro();
     const status = Store ? Store.getStatus() : { displayPrice: "¥600" };
     const nextLesson = App.lessons.find((l) => !state.completedLessons[l.id] && isLessonUnlocked(l.id)) || App.lessons[0];
     const lastMock = state.mockHistory.length ? state.mockHistory[state.mockHistory.length - 1] : null;
-
-    const stageRows = [1, 2, 3, 4, 5].map((sid) => {
-      const s = App.stages.find((x) => x.id === sid);
-      const ls = App.lessons.filter((l) => l.stage === sid);
-      const done = ls.filter((l) => state.completedLessons[l.id]).length;
-      const pct = ls.length ? Math.round((done / ls.length) * 100) : 0;
-      return `
-        <div class="mastery-bar-row">
-          <div class="mastery-bar-head">
-            <span>${esc(s.shortName)}（${done}/${ls.length}単元）</span>
-            <span>${pct}%</span>
-          </div>
-          <div class="progress-track"><div class="progress-fill ${s.color}" style="width:${pct}%"></div></div>
-        </div>`;
-    }).join("");
-
-    const stageCards = App.stages.map((s) => {
-      const ls = App.lessons.filter((l) => l.stage === s.id);
-      const done = ls.filter((l) => state.completedLessons[l.id]).length;
-      const pct = s.id === 6 ? (lastMock ? lastMock.score : 0) : (ls.length ? Math.round((done / ls.length) * 100) : 0);
-      const lockBadge = !pro && s.id >= 3
-        ? `<span class="pill pro-lock">🔒 PRO</span>`
-        : !pro && (s.id === 1 || s.id === 2)
-          ? `<span class="pill free-open">${s.id === 1 ? "全単元無料" : "3単元無料"}</span>`
-          : `<span class="pill concept">${esc(s.weight)}</span>`;
-
-      return `
-        <button type="button" class="stage-card" data-open-stage="${s.id}">
-          <div class="stage-card-top">
-            <span class="stage-num">${esc(s.badge)}</span>
-            ${lockBadge}
-          </div>
-          <h3 class="stage-card-title">${esc(s.name)}</h3>
-          <p class="stage-card-desc">${esc(s.desc)}</p>
-          <div class="stage-card-foot">
-            <div class="mastery-bar-head">
-              <span>${s.id === 6 ? (lastMock ? `直近模試 ${lastMock.score}点` : "60分・70点合格") : `完了 ${done}/${ls.length}`}</span>
-              <span>${s.id === 6 ? (lastMock ? (lastMock.passed ? "合格圏" : "挑戦中") : "未受験") : `${pct}%`}</span>
-            </div>
-            <div class="progress-track"><div class="progress-fill ${s.color}" style="width:${pct}%"></div></div>
-          </div>
-        </button>`;
-    }).join("");
-
     const streak = getStreakDays();
     const daysLeft = getDaysUntilExam();
     const countdownText = daysLeft === null
       ? "目標日を設定"
       : daysLeft > 0
-        ? `目標試験日まであと ${daysLeft}日`
+        ? `あと ${daysLeft}日`
         : daysLeft === 0
-          ? "いよいよ試験当日！"
-          : `試験日から ${Math.abs(daysLeft)}日経過`;
+          ? "試験当日！"
+          : `${Math.abs(daysLeft)}日経過`;
+
+    const R = 38;
+    const C = 2 * Math.PI * R;
+    const offset = C - (C * Math.min(100, Math.max(0, st.lessonPct))) / 100;
+
+    const chaptersHtml = [1, 2, 3, 4, 5].map((sid) => {
+      const s = App.stages.find((x) => x.id === sid);
+      const ls = App.lessons.filter((l) => l.stage === sid);
+      const doneCount = ls.filter((l) => state.completedLessons[l.id]).length;
+      const nodesHtml = ls.map((l) => {
+        const done = !!state.completedLessons[l.id];
+        const unlocked = isLessonUnlocked(l.id);
+        const isCurrent = nextLesson && nextLesson.id === l.id && !done;
+        const qs = App.questions.filter((q) => q.lessonId === l.id);
+        const mastered = qs.filter((q) => state.progress[q.id]?.status === "mastered").length;
+        const cls = done ? "done" : (isCurrent ? "current" : (!unlocked ? "locked" : ""));
+        return `
+          <div class="quest-node ${cls}">
+            <div class="quest-node-main">
+              <div class="quest-node-badges">
+                <span class="lesson-id-badge">${esc(l.id)}</span>
+                ${done ? `<span class="pill success">✓ クリア</span>` : (isCurrent ? `<span class="pill primary">▶ 今ここ！</span>` : "")}
+                ${!pro ? (unlocked ? `<span class="pill free-open">無料</span>` : `<span class="pill pro-lock">🔒 PRO</span>`) : ""}
+                <span class="muted-text" style="font-size:11px;">約${l.estimatedMinutes || 5}分・定着${mastered}/${qs.length}</span>
+              </div>
+              <h4 class="quest-node-title">${esc(l.title)}</h4>
+            </div>
+            <div class="quest-node-actions">
+              <button type="button" class="btn ${unlocked ? "btn-primary" : "btn-outline"} btn-sm" data-start-lesson="${esc(l.id)}">${unlocked ? "📖 図解" : "🔒 解放"}</button>
+              <button type="button" class="btn btn-outline btn-sm" data-start-unit-quiz="${esc(l.id)}">${unlocked ? `✍️ ${qs.length}問` : "🔒 テスト"}</button>
+            </div>
+          </div>`;
+      }).join("");
+      return `
+        <section class="quest-chapter">
+          <div class="quest-chapter-banner ${esc(s.color)}">
+            <div>
+              <h3 class="quest-chapter-title">${esc(s.name.replace("Stage ", "Chapter "))}</h3>
+              <div class="muted-text" style="font-size:12px;">${esc(s.desc)}</div>
+            </div>
+            <span class="pill concept">${doneCount} / ${ls.length}</span>
+          </div>
+          <div class="quest-timeline">${nodesHtml}</div>
+        </section>`;
+    }).join("");
 
     return `
-      <section class="hero-banner">
+      <section class="mission-card">
+        <div class="mission-top">
+          <div class="progress-ring-box">
+            <svg class="progress-ring-svg" viewBox="0 0 96 96">
+              <circle cx="48" cy="48" r="${R}" fill="none" stroke="var(--surface-3)" stroke-width="9"></circle>
+              <circle cx="48" cy="48" r="${R}" fill="none" stroke="var(--primary)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"></circle>
+            </svg>
+            <div class="progress-ring-center">
+              <span class="progress-ring-pct">${st.lessonPct}%</span>
+              <span class="progress-ring-sub">${st.completedLessonsCount}/${st.totalLessons}単元</span>
+            </div>
+          </div>
+          <div class="mission-headline-area">
+            <span class="pill ${pro ? "success" : "free-open"}">${pro ? "👑 フル版 解放済み" : "無料6単元・36問 ＋ フラッシュ無料"}</span>
+            <h2 class="mission-title">今日の5分ミッション</h2>
+            <div class="mission-meta-row">
+              <span class="moti-chip streak">🔥 連続 ${streak}日</span>
+              <label class="exam-date-inline">
+                <span>📅 ${esc(countdownText)}</span>
+                <input type="date" id="exam-date-input" value="${esc(state.examDate || "")}" aria-label="目標試験日" />
+              </label>
+              <button type="button" class="tuto-reopen-btn" id="open-welcome-btn">📘 ツアー</button>
+              ${!pro ? `<button type="button" class="btn btn-primary btn-sm" id="hero-open-paywall-btn">👑 フル版 ${esc(status.displayPrice)}</button>` : ""}
+            </div>
+          </div>
+        </div>
+        <div class="mission-steps">
+          <button type="button" class="mission-step-btn" data-start-lesson="${esc(nextLesson.id)}">
+            <span class="mission-step-num">1</span>
+            <div class="mission-step-text">
+              <div class="mission-step-label">図解を1つ進める</div>
+              <div class="mission-step-title">${esc(nextLesson.id)} ${esc(nextLesson.title)}</div>
+            </div>
+          </button>
+          <button type="button" class="mission-step-btn amber" data-view="flash">
+            <span class="mission-step-num">⚡</span>
+            <div class="mission-step-text">
+              <div class="mission-step-label">スキマ1分トレーニング</div>
+              <div class="mission-step-title">左右フラッシュ 10枚めくり</div>
+            </div>
+          </button>
+          <button type="button" class="mission-step-btn rose" ${st.needsReview > 0 ? 'data-go-view="review"' : 'data-start-dojo="trial-free"'}>
+            <span class="mission-step-num">3</span>
+            <div class="mission-step-text">
+              <div class="mission-step-label">${st.needsReview > 0 ? "弱点リセット" : "腕だめし"}</div>
+              <div class="mission-step-title">${st.needsReview > 0 ? `要復習 ${st.needsReview}問 に挑戦` : "無料ランダム道場で試す"}</div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <div class="quest-map-heading">
+        <h2 class="section-title" style="margin:0;">🗺️ 全30単元・すごろく合格マップ</h2>
+        <span class="muted-text" style="font-size:12.5px;">マスター済み ${st.mastered}/${st.totalQuestions}問</span>
+      </div>
+      ${chaptersHtml}
+
+      <section class="quest-boss-card">
         <div>
-          <div class="hero-eyebrow">${pro ? "👑 フル版 解放済み・全機能利用可能" : "知識ゼロ対応 ／ 6単元・36問 無料公開"}</div>
-          <h2 class="hero-title">学ぶ → 手書きで解く → 弱点をさかのぼり復習</h2>
-          <p class="hero-desc">全${App.lessons.length}単元・150図解スライド・辞書${Object.keys(App.glossary).length}語・${App.questions.length}問・60分CBT模試${App.mockExams.length}回分＋Apple Pencil手書きメモ。</p>
+          <span class="pill" style="background:rgba(255,255,255,0.2);color:#fff;">${pro ? "挑戦可能" : "👑 フル版で解放"}</span>
+          <h3>🏆 Final Boss：60分 CBT本番模試（全3回）</h3>
+          <p>本番と同じ配点（第1問45点＋第2問20点＋第3問35点＝100点・70点合格）！${lastMock ? ` 直近：${lastMock.score}点` : ""}</p>
         </div>
-        <div class="hero-actions">
-          <button class="btn hero-btn-white btn-lg" type="button" data-start-lesson="${esc(nextLesson.id)}">
-            📘 ${st.completedLessonsCount === 0 ? "無料1-1からはじめる" : `続き：${esc(nextLesson.id)}へ`}
-          </button>
-          ${pro
-            ? `<button class="btn hero-btn-ghost btn-lg" type="button" data-go-view="mock">⏱️ 60分CBT模試</button>`
-            : `<button class="btn hero-btn-ghost btn-lg" type="button" id="hero-open-paywall-btn">👑 フル版を解放（${esc(status.displayPrice)}）</button>`
-          }
-        </div>
-      </section>
-
-      <section class="motivation-bar">
-        <div class="motivation-items">
-          <span class="moti-chip streak">🔥 連続学習 ${streak}日</span>
-          <label class="exam-date-inline">
-            <span>📅 ${esc(countdownText)}</span>
-            <input type="date" id="exam-date-input" value="${esc(state.examDate || "")}" aria-label="目標試験日" />
-          </label>
-        </div>
-        <div class="motivation-actions">
-          <button type="button" class="tuto-reopen-btn" id="open-welcome-btn">📘 使い方＆機能ツアー</button>
-        </div>
-      </section>
-
-      <section class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-label">講義完了単元</div>
-          <div class="stat-value primary">${st.completedLessonsCount}<span style="font-size:15px;font-weight:700;color:var(--text-subtle);"> / ${st.totalLessons}</span></div>
-          <div class="stat-sub">達成率 ${st.lessonPct}%</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">要復習（未克服）</div>
-          <div class="stat-value ${st.needsReview > 0 ? "danger" : "success"}">${st.needsReview}<span style="font-size:15px;font-weight:700;color:var(--text-subtle);"> 問</span></div>
-          <div class="stat-sub">要復習 ${st.review0}問・確認待ち ${st.review1}問</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">マスター済み問題</div>
-          <div class="stat-value success">${st.mastered}<span style="font-size:15px;font-weight:700;color:var(--text-subtle);"> / ${st.totalQuestions}</span></div>
-          <div class="stat-sub">一発正解 or 復習卒業</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">直近CBT模試</div>
-          <div class="stat-value">${lastMock ? `${lastMock.score}点` : "―"}</div>
-          <div class="stat-sub">${lastMock ? (lastMock.passed ? "🎉 合格ライン突破！" : "合格まであと" + (70 - lastMock.score) + "点") : "70点以上で合格"}</div>
-        </div>
-      </section>
-
-      <section class="home-two-col">
-        <div class="card review-alert-card ${st.needsReview === 0 ? "clear" : ""}">
-          <div>
-            <h3 class="section-title">${st.needsReview > 0 ? `🔁 復習対象が ${st.needsReview}問 あります` : "✨ 現在の要復習はゼロです！"}</h3>
-            <p class="section-sub">${st.needsReview > 0 ? "数字シャッフルONなら、答えを丸暗記せず本質的に克服できます。" : "新しい単元のステップ学習や、特訓道場に挑戦しましょう。"}</p>
-          </div>
-          <button class="btn ${st.needsReview > 0 ? "btn-primary" : "btn-outline"}" type="button" data-go-view="review">
-            ${st.needsReview > 0 ? "今すぐ復習する" : "復習ボックスを見る"}
-          </button>
-        </div>
-
-        <div class="card">
-          <div class="section-header" style="margin-bottom:10px;">
-            <h3 class="section-title">ステージ別進捗</h3>
-          </div>
-          <div class="mastery-bars">${stageRows}</div>
-        </div>
-      </section>
-
-      <section>
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">全6ステージ・合格ロードマップ</h2>
-            <p class="section-sub">超入門→日常取引→補助簿・伝票→決算・精算表の順で合格へ直結。無料6単元でじっくり試せます。</p>
-          </div>
-        </div>
-        <div class="stages-grid">${stageCards}</div>
+        <button type="button" class="btn hero-btn-white btn-lg" data-go-view="mock">⏱️ 模試ひらく</button>
       </section>
     `;
   }
@@ -810,6 +811,180 @@
         </div>
       </div>
     `;
+  }
+
+
+  /* ================= DEDICATED FLASH CARD DECK ================= */
+  const FLASH_ELEM_POOL = [
+    { q: "現金", ans: "資産", cls: "asset", note: "紙幣・硬貨・他人振出小切手。増えたら左！" },
+    { q: "売掛金", ans: "資産", cls: "asset", note: "商品を掛けで売って後でもらえる権利。" },
+    { q: "受取手形", ans: "資産", cls: "asset", note: "約束手形を受け取った債権。" },
+    { q: "前払金", ans: "資産", cls: "asset", note: "商品の注文時に先払いした手付金。" },
+    { q: "立替金", ans: "資産", cls: "asset", note: "先方負担の送料などを一時的に払った権利。" },
+    { q: "未収金", ans: "資産", cls: "asset", note: "商品以外を売って後でもらうお金。" },
+    { q: "前払費用", ans: "資産", cls: "asset", note: "翌期以降の保険料・家賃を先払いした権利。" },
+    { q: "仮払法人税等", ans: "資産", cls: "asset", note: "中間納付した法人税等の資産勘定。" },
+    { q: "貯蔵品", ans: "資産", cls: "asset", note: "決算日に未使用の切手・収入印紙。" },
+    { q: "備品", ans: "資産", cls: "asset", note: "1年以上使うパソコン・机・コピー機。" },
+    { q: "買掛金", ans: "負債", cls: "liability", note: "商品を掛けで仕入れて後で払う義務。" },
+    { q: "支払手形", ans: "負債", cls: "liability", note: "商品代金で振り出した約束手形の義務。" },
+    { q: "借入金", ans: "負債", cls: "liability", note: "銀行などから借りたお金の返済義務。" },
+    { q: "前受金", ans: "負債", cls: "liability", note: "商品を渡す前に受け取った手付金。" },
+    { q: "預り金", ans: "負債", cls: "liability", note: "給料から天引きした所得税や社会保険料。" },
+    { q: "未払金", ans: "負債", cls: "liability", note: "商品以外を後払いで買った義務。" },
+    { q: "未払費用", ans: "負債", cls: "liability", note: "当期に発生したのに未払の利息や家賃。" },
+    { q: "未払消費税", ans: "負債", cls: "liability", note: "仮受消費税−仮払消費税の納付予定額。" },
+    { q: "資本金", ans: "純資産", cls: "equity", note: "株主から出資された元手。" },
+    { q: "利益準備金", ans: "純資産", cls: "equity", note: "配当時に1/10ずつ積み立てる純資産。" },
+    { q: "繰越利益剰余金", ans: "純資産", cls: "equity", note: "これまでの利益の蓄積（配当の原資）。" },
+    { q: "売上", ans: "収益", cls: "revenue", note: "商品を販売して得た収益。" },
+    { q: "受取利息", ans: "収益", cls: "revenue", note: "預金や貸付金から得る利息収益。" },
+    { q: "仕入", ans: "費用", cls: "expense", note: "販売用商品の仕入コスト（引取運賃込み）。" },
+    { q: "法定福利費", ans: "費用", cls: "expense", note: "社会保険料の「会社負担分」の費用。" },
+    { q: "減価償却費", ans: "費用", cls: "expense", note: "固定資産の価値減少分を毎年費用化。" },
+    { q: "発送費", ans: "費用", cls: "expense", note: "自社負担の商品発送料。" }
+  ];
+
+  const FLASH_SUBBOOK_POOL = [
+    { q: "商品を掛けで仕入れた。仕入先ごとの残高がわかる帳簿は？", ans: "買掛金元帳", note: "「仕入先元帳」とも呼ばれます。" },
+    { q: "商品を掛けで売り上げた。得意先ごとの残高がわかる帳簿は？", ans: "売掛金元帳", note: "「得意先元帳」とも呼ばれます。" },
+    { q: "商品Aを@100円で10個仕入れた。単価と在庫数量を記録する帳簿は？", ans: "商品有高帳", note: "先入先出法・移動平均法で払出単価を計算します。" },
+    { q: "他人振出小切手を受け取った。お金の増減を記録する帳簿は？", ans: "現金出納帳", note: "他人振出小切手は簿記では「現金」です！" },
+    { q: "商品を掛けで売り上げ、返品を受けた。売上明細を記録する帳簿は？", ans: "売上帳", note: "返品・値引きも売上帳に記録します。" },
+    { q: "商品を現金で仕入れた。仕入明細を記録する帳簿は？", ans: "仕入帳", note: "現金でも掛けでも商品仕入はすべて仕入帳へ。" },
+    { q: "小切手を振り出して買掛金を支払った。預金明細の帳簿は？", ans: "当座預金出納帳", note: "自己振出小切手は当座預金の減少です。" },
+    { q: "少額の交通費や文具代を係が支払った。小口払いを記録する帳簿は？", ans: "小口現金出納帳", note: "定額資金前渡法で管理する補助簿です。" }
+  ];
+
+  function startFlashDeck(deck = "lr") {
+    flashDeck = deck;
+    flashIndex = 0;
+    flashCombo = 0;
+    flashMaxCombo = 0;
+    flashScore = 0;
+    flashAnswered = null;
+    if (deck === "lr") {
+      const p = FLASH_DRILL_POOL.slice().sort(() => Math.random() - 0.5).slice(0, 10);
+      flashCards = p.map((it) => ({
+        tag: `左・借方 or 右・貸方（${it.elem}）`,
+        main: it.account,
+        sub: `が「${it.dir}」ときはどっち？`,
+        answer: it.side === 0 ? "L" : "R",
+        answerLabel: it.side === 0 ? "左（借方）" : "右（貸方）",
+        note: it.note
+      }));
+    } else if (deck === "elem") {
+      const p = FLASH_ELEM_POOL.slice().sort(() => Math.random() - 0.5).slice(0, 10);
+      flashCards = p.map((it) => ({
+        tag: "5つの箱のどれ？",
+        main: it.q,
+        sub: "当てはまる箱をタップ！",
+        answer: it.ans,
+        answerLabel: it.ans,
+        note: it.note
+      }));
+    } else {
+      const allOpts = ["現金出納帳", "当座預金出納帳", "小口現金出納帳", "仕入帳", "売上帳", "売掛金元帳", "買掛金元帳", "商品有高帳"];
+      const p = FLASH_SUBBOOK_POOL.slice().sort(() => Math.random() - 0.5).slice(0, 8);
+      flashCards = p.map((it) => {
+        const distractors = allOpts.filter((o) => o !== it.ans).sort(() => Math.random() - 0.5).slice(0, 3);
+        return {
+          tag: "第2問対策・補助簿スピード選択",
+          main: "どの補助簿？",
+          sub: it.q,
+          options: [it.ans, ...distractors].sort(() => Math.random() - 0.5),
+          answer: it.ans,
+          answerLabel: it.ans,
+          note: it.note
+        };
+      });
+    }
+  }
+
+  function renderFlashView() {
+    if (!flashCards.length) startFlashDeck(flashDeck);
+    const total = flashCards.length;
+    const done = flashIndex >= total;
+
+    const switcher = `
+      <div class="flash-deck-switcher">
+        <button type="button" class="flash-deck-btn ${flashDeck === "lr" ? "active" : ""}" data-switch-flash="lr">
+          <strong>👈👉 左右・借方/貸方</strong>
+          <span>増減の瞬発力チェック（24枚）</span>
+        </button>
+        <button type="button" class="flash-deck-btn ${flashDeck === "elem" ? "active" : ""}" data-switch-flash="elem">
+          <strong>📦 5つの箱 仕分け</strong>
+          <span>資産・負債・純資産・収益・費用</span>
+        </button>
+        <button type="button" class="flash-deck-btn ${flashDeck === "subbook" ? "active" : ""}" data-switch-flash="subbook">
+          <strong>📒 第2問 補助簿即答</strong>
+          <span>頻出8帳簿のスピード判定</span>
+        </button>
+      </div>`;
+
+    if (done) {
+      return `
+        <div class="flash-hub">
+          ${switcher}
+          <div class="flash-stage-card">
+            <div style="font-size:44px;margin-bottom:8px;">${flashScore >= total - 1 ? "🏆" : "🎉"}</div>
+            <div class="flash-card-main">セットクリア！ ${flashScore} / ${total}</div>
+            <div class="flash-card-sub">最大コンボ：${flashMaxCombo} 🔥（ベスト記録：${state.flashBestCombo || flashMaxCombo}）</div>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-lg" data-switch-flash="${flashDeck}">🔄 もう1セット（シャッフル）</button>
+              <button type="button" class="btn btn-outline btn-lg" data-view="home">🗺️ マップへ戻る</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    const card = flashCards[flashIndex];
+    let controlsHtml = "";
+    if (flashDeck === "lr") {
+      controlsHtml = `
+        <div class="flash-lr-grid">
+          <button type="button" class="flash-big-btn left" data-flash-answer="L" ${flashAnswered ? "disabled" : ""}>👈 左（借方）</button>
+          <button type="button" class="flash-big-btn right" data-flash-answer="R" ${flashAnswered ? "disabled" : ""}>右（貸方） 👉</button>
+        </div>`;
+    } else if (flashDeck === "elem") {
+      controlsHtml = `
+        <div class="flash-five-grid">
+          ${[
+            ["資産", "asset"], ["負債", "liability"], ["純資産", "equity"], ["収益", "revenue"], ["費用", "expense"]
+          ].map(([lbl, cls]) => `<button type="button" class="flash-box-btn ${cls}" data-flash-answer="${lbl}" ${flashAnswered ? "disabled" : ""}>${lbl}</button>`).join("")}
+        </div>`;
+    } else {
+      controlsHtml = `
+        <div class="flash-subbook-grid">
+          ${card.options.map((opt) => `<button type="button" class="btn btn-outline" style="padding:14px 10px;font-weight:800;" data-flash-answer="${esc(opt)}" ${flashAnswered ? "disabled" : ""}>${esc(opt)}</button>`).join("")}
+        </div>`;
+    }
+
+    const fbHtml = flashAnswered
+      ? `<div class="flash-feedback-box ${flashAnswered.ok ? "ok" : "ng"}">
+          <div style="font-weight:900;margin-bottom:4px;">${flashAnswered.ok ? "⭕ ナイス即答！" : `✕ おしい！正解は「${esc(card.answerLabel)}」`}</div>
+          <div>${esc(card.note)}</div>
+          <div style="margin-top:10px;text-align:right;">
+            <button type="button" class="btn btn-primary btn-sm" id="flash-next-card-btn">${flashIndex + 1 >= total ? "結果を見る →" : "次のカードへ →"}</button>
+          </div>
+        </div>`
+      : "";
+
+    return `
+      <div class="flash-hub">
+        ${switcher}
+        <div class="flash-status-bar">
+          <span class="pill concept">カード ${flashIndex + 1} / ${total}（ずっと無料）</span>
+          <span class="flash-combo-pill">🔥 ${flashCombo} COMBO</span>
+        </div>
+        <div class="flash-stage-card">
+          <div class="flash-card-tag">${esc(card.tag)}</div>
+          <div class="flash-card-main">${esc(card.main)}</div>
+          <div class="flash-card-sub">${esc(card.sub)}</div>
+          ${controlsHtml}
+          ${fbHtml}
+        </div>
+      </div>`;
   }
 
   /* ================= PRACTICE HUB & QUIZ ================= */
@@ -2146,6 +2321,40 @@
       return;
     }
 
+    const practiceSubBtn = e.target.closest("[data-practice-sub]");
+    if (practiceSubBtn) {
+      practiceSubTab = practiceSubBtn.dataset.practiceSub;
+      renderCurrentView();
+      return;
+    }
+
+    const switchFlashBtn = e.target.closest("[data-switch-flash]");
+    if (switchFlashBtn) {
+      startFlashDeck(switchFlashBtn.dataset.switchFlash);
+      renderCurrentView();
+      return;
+    }
+
+    const flashAnsBtn = e.target.closest("[data-flash-answer]");
+    if (flashAnsBtn && !flashAnswered && flashCards[flashIndex]) {
+      const card = flashCards[flashIndex];
+      const ok = flashAnsBtn.dataset.flashAnswer === card.answer;
+      flashAnswered = { ok };
+      if (ok) {
+        flashScore++;
+        flashCombo++;
+        if (flashCombo > flashMaxCombo) flashMaxCombo = flashCombo;
+        if (flashCombo > (state.flashBestCombo || 0)) {
+          state.flashBestCombo = flashCombo;
+          saveState();
+        }
+      } else {
+        flashCombo = 0;
+      }
+      renderCurrentView();
+      return;
+    }
+
     const practiceTab = e.target.closest("[data-practice-tab]");
     if (practiceTab) {
       practiceFilterStage = practiceTab.dataset.practiceTab;
@@ -2273,6 +2482,11 @@
 
     const idTarget = e.target.closest("button[id], #five-elem-backdrop");
     switch (idTarget ? idTarget.id : "") {
+      case "flash-next-card-btn":
+        flashIndex++;
+        flashAnswered = null;
+        renderCurrentView();
+        break;
       case "start-flash-drill-btn":
         startFlashDrill();
         break;

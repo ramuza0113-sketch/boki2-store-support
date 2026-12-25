@@ -8,113 +8,86 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="簿記3級マスター" />
-  <title>簿記3級マスター｜知識ゼロ・手書き計算・CBT模試</title>
+  <title>簿記3級マスター｜すごろく学習・フラッシュ・60分CBT模試</title>
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icons/icon-1024.png" />
-  <link rel="stylesheet" href="css/styles.css?v=2" />
+  <link rel="stylesheet" href="css/styles.css?v=3" />
 </head>
-<body>
-  <div class="app-shell">
-    <aside class="sidebar" aria-label="メインナビゲーション">
-      <div class="brand">
-        <div class="brand-logo" aria-hidden="true">簿3</div>
-        <div class="brand-text">
-          <div class="brand-title">簿記3級マスター</div>
-          <div class="brand-sub" id="sidebar-plan-label">無料お試し版</div>
-        </div>
+<body class="boki3-notebook-body">
+  <div class="studio-shell">
+    <!-- 3級専用：センター型スタジオトップバー（2級版の左サイドバーとは完全別構造） -->
+    <header class="topbar studio-topbar">
+      <div class="topbar-left">
+        <button class="studio-brand-btn" data-view="home" type="button" aria-label="マップへ戻る">
+          <span class="brand-logo small">簿3</span>
+          <span class="studio-brand-meta">
+            <span class="studio-brand-name">簿記3級マスター</span>
+            <span class="studio-plan-chip" id="header-plan-pill">無料体験中</span>
+          </span>
+        </button>
+        <h1 class="topbar-title sr-only" id="topbar-title">マップ</h1>
       </div>
 
-      <nav class="nav-list">
-        <button class="nav-item active" data-view="home" type="button">
-          <span class="nav-icon" aria-hidden="true">🏠</span>
-          <span class="nav-label">ホーム</span>
+      <!-- PC・iPad用 センターピル型ナビゲーション -->
+      <nav class="desktop-nav-pills" aria-label="メインナビゲーション">
+        <button class="pill-nav-item active" data-view="home" type="button">
+          <span aria-hidden="true">🗺️</span><span>マップ</span>
         </button>
-        <button class="nav-item" data-view="learn" type="button">
-          <span class="nav-icon" aria-hidden="true">📘</span>
-          <span class="nav-label">ステップ学習</span>
+        <button class="pill-nav-item" data-view="learn" type="button">
+          <span aria-hidden="true">📖</span><span>図解ノート</span>
           <span class="nav-meta" id="nav-learn-meta">0/30</span>
         </button>
-        <button class="nav-item" data-view="practice" type="button">
-          <span class="nav-icon" aria-hidden="true">✍️</span>
-          <span class="nav-label">テスト・道場</span>
+        <button class="pill-nav-item flash-nav-pill" data-view="flash" type="button">
+          <span aria-hidden="true">⚡</span><span>フラッシュ</span>
         </button>
-        <button class="nav-item" data-view="review" type="button">
-          <span class="nav-icon" aria-hidden="true">🔁</span>
-          <span class="nav-label">スマート復習</span>
+        <button class="pill-nav-item" data-view="practice" type="button">
+          <span aria-hidden="true">✍️</span><span>演習・復習</span>
           <span class="nav-badge" id="nav-review-badge" hidden>0</span>
         </button>
-        <button class="nav-item" data-view="mock" type="button">
-          <span class="nav-icon" aria-hidden="true">⏱️</span>
-          <span class="nav-label">CBT本番模試</span>
+        <button class="pill-nav-item" data-view="mock" type="button">
+          <span aria-hidden="true">⏱️</span><span>60分模試</span>
         </button>
       </nav>
 
-      <div class="sidebar-footer">
-        <button class="btn btn-pro-sidebar btn-sm" id="sidebar-pro-btn" type="button">
-          👑 フル版を解放（¥600）
+      <div class="topbar-tools">
+        <button class="tool-btn" id="toggle-draw-btn" type="button" title="計算メモ（手書き方眼ノート＆テキスト）">
+          <span aria-hidden="true">✏️</span><span class="tool-label">メモ</span>
         </button>
-        <div class="sidebar-progress-box">
-          <div class="sidebar-progress-row">
-            <span>全単元マスター</span>
-            <strong id="sidebar-pct">0%</strong>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="sidebar-progress-fill" style="width: 0%;"></div>
-          </div>
-        </div>
-        <button class="btn btn-ghost btn-sm sidebar-data-btn" id="open-data-modal-btn" type="button">
-          ⚙️ 設定・購入管理
+        <button class="tool-btn" id="toggle-five-elem-btn" type="button" title="5要素の左右増減マップ">
+          <span aria-hidden="true">🧭</span><span class="tool-label">5要素</span>
+        </button>
+        <button class="tool-btn" id="toggle-calc-btn" type="button" title="簿記電卓">
+          <span aria-hidden="true">🧮</span><span class="tool-label">電卓</span>
+        </button>
+        <button class="tool-btn icon-only" id="toggle-theme-btn" type="button" title="テーマ切替" aria-label="ライト/ダークテーマ切替">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+        </button>
+        <button class="tool-btn icon-only" id="topbar-data-modal-btn" type="button" title="設定・購入管理" aria-label="設定・購入管理">
+          <span aria-hidden="true">⚙️</span>
         </button>
       </div>
-    </aside>
+    </header>
 
-    <div class="main-column">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button class="mobile-brand-btn" data-view="home" type="button" aria-label="ホームへ戻る">
-            <span class="brand-logo small">簿3</span>
-          </button>
-          <h1 class="topbar-title" id="topbar-title">ホーム</h1>
-        </div>
-        <div class="topbar-tools">
-          <button class="tool-btn" id="toggle-draw-btn" type="button" title="計算メモ（手書き方眼ノート＆テキスト）">
-            <span aria-hidden="true">✏️</span><span class="tool-label">計算メモ</span>
-          </button>
-          <button class="tool-btn" id="toggle-five-elem-btn" type="button" title="5要素の左右増減マップ">
-            <span aria-hidden="true">🧭</span><span class="tool-label">5要素ナビ</span>
-          </button>
-          <button class="tool-btn" id="toggle-calc-btn" type="button" title="簿記電卓">
-            <span aria-hidden="true">🧮</span><span class="tool-label">電卓</span>
-          </button>
-          <button class="tool-btn icon-only" id="toggle-theme-btn" type="button" title="テーマ切替" aria-label="ライト/ダークテーマ切替">
-            <span id="theme-icon" aria-hidden="true">🌙</span>
-          </button>
-          <button class="tool-btn icon-only" id="topbar-data-modal-btn" type="button" title="設定・購入管理" aria-label="設定・購入管理">
-            <span aria-hidden="true">⚙️</span>
-          </button>
-        </div>
-      </header>
-
-      <main class="main-content" id="main-content" tabindex="-1"></main>
-    </div>
+    <main class="main-content studio-main" id="main-content" tabindex="-1"></main>
   </div>
 
-  <nav class="bottom-nav" aria-label="モバイルナビゲーション">
+  <!-- スマホ用 フローティングカプセルドック（中央⚡フラッシュ強調） -->
+  <nav class="bottom-nav floating-dock" aria-label="モバイルナビゲーション">
     <button class="bottom-nav-item active" data-view="home" type="button">
-      <span aria-hidden="true">🏠</span>
-      <span>ホーム</span>
+      <span aria-hidden="true">🗺️</span>
+      <span>マップ</span>
     </button>
     <button class="bottom-nav-item" data-view="learn" type="button">
-      <span aria-hidden="true">📘</span>
-      <span>学習</span>
+      <span aria-hidden="true">📖</span>
+      <span>図解</span>
+    </button>
+    <button class="bottom-nav-item dock-center-flash" data-view="flash" type="button">
+      <span class="dock-flash-circle" aria-hidden="true">⚡</span>
+      <span>フラッシュ</span>
     </button>
     <button class="bottom-nav-item" data-view="practice" type="button">
       <span aria-hidden="true">✍️</span>
-      <span>テスト</span>
-    </button>
-    <button class="bottom-nav-item" data-view="review" type="button">
-      <span aria-hidden="true">🔁</span>
-      <span>復習</span>
+      <span>演習・復習</span>
       <span class="bottom-badge" id="bottom-review-badge" hidden>0</span>
     </button>
     <button class="bottom-nav-item" data-view="mock" type="button">
@@ -354,10 +327,10 @@
           <div class="pw-col pw-free">
             <div class="pw-col-title">無料お試し版</div>
             <ul>
-              <li>Stage 1 超入門（5単元）</li>
-              <li>Stage 2 現金と過不足（1単元）</li>
+              <li>Chapter 1 超入門（5単元）</li>
+              <li>Chapter 2 現金と過不足（1単元）</li>
               <li>確認テスト 36問・お試し道場</li>
-              <li>5要素フラッシュ特訓（ずっと無料）</li>
+              <li>⚡ フラッシュ3デッキ（ずっと無料）</li>
               <li>方眼計算メモ・電卓・辞書</li>
             </ul>
           </div>
@@ -422,8 +395,8 @@
         <button class="icon-close-btn" id="close-welcome-modal-btn" type="button" aria-label="閉じる">✕</button>
       </div>
       <div class="tuto-tabs" id="tuto-tabs" role="tablist" aria-label="チュートリアル項目">
-        <button type="button" class="tuto-tab active" data-tuto-step="0" role="tab">1. 合格ルート</button>
-        <button type="button" class="tuto-tab" data-tuto-step="1" role="tab">2. 用語＆5要素</button>
+        <button type="button" class="tuto-tab active" data-tuto-step="0" role="tab">1. すごろく学習</button>
+        <button type="button" class="tuto-tab" data-tuto-step="1" role="tab">2. フラッシュ</button>
         <button type="button" class="tuto-tab" data-tuto-step="2" role="tab">3. 計算メモ</button>
         <button type="button" class="tuto-tab" data-tuto-step="3" role="tab">4. 簿記電卓</button>
         <button type="button" class="tuto-tab" data-tuto-step="4" role="tab">5. 自動復習</button>
@@ -457,15 +430,15 @@
 
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
-  <script defer src="js/glossary.js?v=2"></script>
-  <script defer src="js/lessons-s1-s3.js?v=2"></script>
-  <script defer src="js/lessons-s4-s5.js?v=2"></script>
-  <script defer src="js/questions-s1-s2.js?v=2"></script>
-  <script defer src="js/questions-s3.js?v=2"></script>
-  <script defer src="js/questions-s4-s5.js?v=2"></script>
-  <script defer src="js/mock-exam.js?v=2"></script>
-  <script defer src="js/store-billing.js?v=2"></script>
-  <script defer src="js/handwriting.js?v=2"></script>
-  <script defer src="js/app.js?v=2"></script>
+  <script defer src="js/glossary.js?v=3"></script>
+  <script defer src="js/lessons-s1-s3.js?v=3"></script>
+  <script defer src="js/lessons-s4-s5.js?v=3"></script>
+  <script defer src="js/questions-s1-s2.js?v=3"></script>
+  <script defer src="js/questions-s3.js?v=3"></script>
+  <script defer src="js/questions-s4-s5.js?v=3"></script>
+  <script defer src="js/mock-exam.js?v=3"></script>
+  <script defer src="js/store-billing.js?v=3"></script>
+  <script defer src="js/handwriting.js?v=3"></script>
+  <script defer src="js/app.js?v=3"></script>
 </body>
 </html>

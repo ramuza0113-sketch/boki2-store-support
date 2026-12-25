@@ -1103,3 +1103,18 @@ window.BokiApp.mockExams = [
     });
   });
 })();
+
+/* normalize dojo descriptions */
+(function () {
+  const defaultDescs = {
+    "dojo-q1": "第1問対策（配点45点）の3級仕訳問題をランダム出題。数字シャッフルで本質力を鍛えます。",
+    "dojo-q2": "第2問対策（補助簿・伝票・勘定記入・証ひょう）のLv.2問題を集中特訓します。",
+    "dojo-q3": "第3問対策（配点35点）の決算整理仕訳・精算表問題を集中トレーニング。",
+    "dojo-confuse": "未払金/買掛金・立替金/預り金など、ひっかけやすい3級勘定科目を徹底演習。",
+    "dojo-lv1": "スキマ時間にサクサク解けるLv.1感覚クイズを全範囲から出題します。",
+    "dojo-all": "全30単元のLv.2実践問題からミックス出題！本番前の総合仕上げに最適。"
+  };
+  (window.BokiApp.dojos || []).forEach(function (d) {
+    if (!d.desc) d.desc = d.description || defaultDescs[d.id] || "ランダム出題で実戦力を鍛えます。";
+  });
+})();
