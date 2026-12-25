@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="簿記3級マスター" />
+  <title>簿記3級マスター｜知識ゼロ・手書き計算・CBT模試</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-1024.png" />
+  <link rel="stylesheet" href="css/styles.css?v=2" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="メインナビゲーション">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">簿3</div>
+        <div class="brand-text">
+          <div class="brand-title">簿記3級マスター</div>
+          <div class="brand-sub" id="sidebar-plan-label">無料お試し版</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="home" type="button">
+          <span class="nav-icon" aria-hidden="true">🏠</span>
+          <span class="nav-label">ホーム</span>
+        </button>
+        <button class="nav-item" data-view="learn" type="button">
+          <span class="nav-icon" aria-hidden="true">📘</span>
+          <span class="nav-label">ステップ学習</span>
+          <span class="nav-meta" id="nav-learn-meta">0/30</span>
+        </button>
+        <button class="nav-item" data-view="practice" type="button">
+          <span class="nav-icon" aria-hidden="true">✍️</span>
+          <span class="nav-label">テスト・道場</span>
+        </button>
+        <button class="nav-item" data-view="review" type="button">
+          <span class="nav-icon" aria-hidden="true">🔁</span>
+          <span class="nav-label">スマート復習</span>
+          <span class="nav-badge" id="nav-review-badge" hidden>0</span>
+        </button>
+        <button class="nav-item" data-view="mock" type="button">
+          <span class="nav-icon" aria-hidden="true">⏱️</span>
+          <span class="nav-label">CBT本番模試</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-pro-sidebar btn-sm" id="sidebar-pro-btn" type="button">
+          👑 フル版を解放（¥600）
+        </button>
+        <div class="sidebar-progress-box">
+          <div class="sidebar-progress-row">
+            <span>全単元マスター</span>
+            <strong id="sidebar-pct">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="sidebar-progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm sidebar-data-btn" id="open-data-modal-btn" type="button">
+          ⚙️ 設定・購入管理
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-brand-btn" data-view="home" type="button" aria-label="ホームへ戻る">
+            <span class="brand-logo small">簿3</span>
+          </button>
+          <h1 class="topbar-title" id="topbar-title">ホーム</h1>
+        </div>
+        <div class="topbar-tools">
+          <button class="tool-btn" id="toggle-draw-btn" type="button" title="計算メモ（手書き方眼ノート＆テキスト）">
+            <span aria-hidden="true">✏️</span><span class="tool-label">計算メモ</span>
+          </button>
+          <button class="tool-btn" id="toggle-five-elem-btn" type="button" title="5要素の左右増減マップ">
+            <span aria-hidden="true">🧭</span><span class="tool-label">5要素ナビ</span>
+          </button>
+          <button class="tool-btn" id="toggle-calc-btn" type="button" title="簿記電卓">
+            <span aria-hidden="true">🧮</span><span class="tool-label">電卓</span>
+          </button>
+          <button class="tool-btn icon-only" id="toggle-theme-btn" type="button" title="テーマ切替" aria-label="ライト/ダークテーマ切替">
+            <span id="theme-icon" aria-hidden="true">🌙</span>
+          </button>
+          <button class="tool-btn icon-only" id="topbar-data-modal-btn" type="button" title="設定・購入管理" aria-label="設定・購入管理">
+            <span aria-hidden="true">⚙️</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content" id="main-content" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="モバイルナビゲーション">
+    <button class="bottom-nav-item active" data-view="home" type="button">
+      <span aria-hidden="true">🏠</span>
+      <span>ホーム</span>
+    </button>
+    <button class="bottom-nav-item" data-view="learn" type="button">
+      <span aria-hidden="true">📘</span>
+      <span>学習</span>
+    </button>
+    <button class="bottom-nav-item" data-view="practice" type="button">
+      <span aria-hidden="true">✍️</span>
+      <span>テスト</span>
+    </button>
+    <button class="bottom-nav-item" data-view="review" type="button">
+      <span aria-hidden="true">🔁</span>
+      <span>復習</span>
+      <span class="bottom-badge" id="bottom-review-badge" hidden>0</span>
+    </button>
+    <button class="bottom-nav-item" data-view="mock" type="button">
+      <span aria-hidden="true">⏱️</span>
+      <span>模試</span>
+    </button>
+  </nav>
+
+  <!-- 統合・計算メモパネル -->
+  <section class="scratchpad-panel" id="scratchpad-panel" aria-label="計算メモ用紙" hidden>
+    <div class="sp-header">
+      <div class="sp-tabs" role="tablist">
+        <button type="button" class="sp-tab active" id="sp-tab-draw" role="tab" aria-selected="true">✏️ 手書き</button>
+        <button type="button" class="sp-tab" id="sp-tab-text" role="tab" aria-selected="false">⌨️ テキスト</button>
+      </div>
+      <div class="sp-header-actions">
+        <button type="button" class="sp-size-btn" id="sp-size-btn" title="用紙の広さを切り替え">⤢ 広く</button>
+        <button type="button" class="draw-tool-btn draw-close-btn" id="draw-close-btn" title="計算メモを閉じる">✕ 閉じる</button>
+      </div>
+    </div>
+
+    <div class="sp-pane" id="sp-pane-draw">
+      <div id="draw-toolbar" class="sp-draw-tools" role="toolbar" aria-label="手書きツール">
+        <button type="button" class="draw-color-btn active" data-draw-color="#111827" title="黒ペン" aria-label="黒ペン">
+          <span class="color-dot" style="background:#111827;"></span>
+        </button>
+        <button type="button" class="draw-color-btn" data-draw-color="#059669" title="緑ペン" aria-label="緑ペン">
+          <span class="color-dot" style="background:#059669;"></span>
+        </button>
+        <button type="button" class="draw-color-btn" data-draw-color="#dc2626" title="赤ペン" aria-label="赤ペン">
+          <span class="color-dot" style="background:#dc2626;"></span>
+        </button>
+        <button type="button" class="draw-tool-btn" id="draw-eraser-btn" title="消しゴム">🧽 消しゴム</button>
+        <button type="button" class="draw-tool-btn" id="draw-undo-btn" title="1つ戻す" disabled>↩ 戻す</button>
+        <button type="button" class="draw-tool-btn" id="draw-clear-btn" title="全消去">🗑 全消去</button>
+      </div>
+      <div class="sp-canvas-wrap" id="sp-canvas-wrap">
+        <div class="sp-watermark" id="sp-watermark">ここに指やApple PencilでT字勘定・精算表メモを書けます<br/>（上の問題はそのまま操作OK）</div>
+        <canvas id="handwriting-canvas" class="sp-canvas" aria-label="手書き計算メモキャンバス"></canvas>
+      </div>
+    </div>
+
+    <div class="sp-pane" id="sp-pane-text" hidden>
+      <div class="memo-templates">
+        <button class="btn btn-chip" data-memo-tpl="t_account" type="button">＋T字勘定</button>
+        <button class="btn btn-chip" data-memo-tpl="worksheet" type="button">＋精算表メモ</button>
+        <button class="btn btn-chip" data-memo-tpl="inventory" type="button">＋有高帳（単価）</button>
+        <button class="btn btn-chip danger-chip" id="clear-memo-btn" type="button">消去</button>
+      </div>
+      <label class="sr-only" for="memo-textarea">下書きメモ入力欄</label>
+      <textarea id="memo-textarea" class="memo-textarea sp-textarea" placeholder="計算過程・仕訳メモ・T字勘定などを自由に書いてください（自動保存されます）。"></textarea>
+    </div>
+  </section>
+
+  <!-- 5要素ナビ ドロワー -->
+  <div class="drawer-backdrop" id="five-elem-backdrop" hidden></div>
+  <aside class="drawer" id="five-elem-drawer" aria-label="5要素の左右早見ナビ" hidden>
+    <div class="drawer-header">
+      <div>
+        <h2>🧭 5要素の左右早見ナビ</h2>
+        <p class="drawer-sub">「増えたらどっち？」をいつでも確認</p>
+      </div>
+      <button class="icon-close-btn" id="close-five-elem-btn" type="button" aria-label="閉じる">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="mini-bs-pl">
+        <div class="mini-sheet">
+          <div class="mini-sheet-title">貸借対照表（B/S）＝ 財産と借金の箱</div>
+          <div class="mini-grid-bs">
+            <div class="elem-tile asset">
+              <div class="elem-head">資産 <span>増 → 左（借方）</span></div>
+              <div class="elem-desc">現金・当座預金・売掛金・受取手形・備品・建物・繰越商品・前払費用</div>
+            </div>
+            <div class="mini-col-right">
+              <div class="elem-tile liability">
+                <div class="elem-head">負債 <span>増 → 右（貸方）</span></div>
+                <div class="elem-desc">買掛金・支払手形・借入金・未払金・預り金・前受金・未払費用</div>
+              </div>
+              <div class="elem-tile equity">
+                <div class="elem-head">純資産 <span>増 → 右（貸方）</span></div>
+                <div class="elem-desc">資本金・利益準備金・繰越利益剰余金</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mini-sheet">
+          <div class="mini-sheet-title">損益計算書（P/L）＝ 1年間の成績表</div>
+          <div class="mini-grid-pl">
+            <div class="elem-tile expense">
+              <div class="elem-head">費用 <span>発生 → 左（借方）</span></div>
+              <div class="elem-desc">仕入・給料・法定福利費・減価償却費・支払利息・法人税等・発送費</div>
+            </div>
+            <div class="elem-tile revenue">
+              <div class="elem-head">収益 <span>発生 → 右（貸方）</span></div>
+              <div class="elem-desc">売上・受取利息・受取手数料・固定資産売却益・償却債権取立益</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-tip">
+        <strong>超カンタン覚え方：</strong><br />
+        資産・費用 ＝ <strong>左がホームポジション</strong>（増えたら左、減ったら右）<br />
+        負債・純資産・収益 ＝ <strong>右がホームポジション</strong>（増えたら右、減ったら左）
+      </div>
+
+      <div class="drawer-search-wrap">
+        <label class="sr-only" for="elem-search-input">勘定科目を検索</label>
+        <input type="search" id="elem-search-input" class="form-input" placeholder="勘定科目・用語で検索（例：減価償却、預り金）" />
+      </div>
+      <div class="elem-account-list" id="elem-account-list"></div>
+    </div>
+  </aside>
+
+  <!-- 簿記電卓 -->
+  <section class="floating-panel calc-panel" id="calc-panel" aria-label="簿記電卓" hidden>
+    <div class="panel-header">
+      <span>🧮 簿記電卓（00 / 000対応）</span>
+      <button class="icon-close-btn" id="close-calc-btn" type="button" aria-label="電卓を閉じる">✕</button>
+    </div>
+    <div class="calc-display-wrap">
+      <div class="calc-history" id="calc-history">&nbsp;</div>
+      <div class="calc-display" id="calc-display">0</div>
+    </div>
+    <div class="calc-grid">
+      <button class="calc-btn fn" data-calc="C" type="button">C</button>
+      <button class="calc-btn fn" data-calc="BS" type="button">⌫</button>
+      <button class="calc-btn fn" data-calc="%" type="button">%</button>
+      <button class="calc-btn op" data-calc="/" type="button">÷</button>
+      <button class="calc-btn" data-calc="7" type="button">7</button>
+      <button class="calc-btn" data-calc="8" type="button">8</button>
+      <button class="calc-btn" data-calc="9" type="button">9</button>
+      <button class="calc-btn op" data-calc="*" type="button">×</button>
+      <button class="calc-btn" data-calc="4" type="button">4</button>
+      <button class="calc-btn" data-calc="5" type="button">5</button>
+      <button class="calc-btn" data-calc="6" type="button">6</button>
+      <button class="calc-btn op" data-calc="-" type="button">−</button>
+      <button class="calc-btn" data-calc="1" type="button">1</button>
+      <button class="calc-btn" data-calc="2" type="button">2</button>
+      <button class="calc-btn" data-calc="3" type="button">3</button>
+      <button class="calc-btn op" data-calc="+" type="button">＋</button>
+      <button class="calc-btn" data-calc="0" type="button">0</button>
+      <button class="calc-btn zero-multi" data-calc="00" type="button">00</button>
+      <button class="calc-btn zero-multi" data-calc="000" type="button">000</button>
+      <button class="calc-btn eq" data-calc="=" type="button">＝</button>
+      <button class="calc-btn decimal" data-calc="." type="button">.</button>
+      <button class="calc-btn insert-btn" id="calc-insert-btn" type="button">↘ 金額欄に転記</button>
+    </div>
+  </section>
+
+  <!-- 用語ポップオーバー -->
+  <div class="glossary-popover" id="glossary-popover" role="dialog" aria-modal="false" aria-label="用語解説" hidden>
+    <div class="glossary-pop-head">
+      <div class="glossary-pop-title-wrap">
+        <strong id="glossary-pop-term">用語</strong>
+        <span class="glossary-badge" id="glossary-pop-badge">資産</span>
+      </div>
+      <button class="icon-close-btn" id="close-glossary-btn" type="button" aria-label="用語解説を閉じる">✕</button>
+    </div>
+    <p class="glossary-pop-short" id="glossary-pop-short"></p>
+    <p class="glossary-pop-detail" id="glossary-pop-detail"></p>
+  </div>
+
+  <!-- 基礎レッスンモーダル -->
+  <div class="modal-backdrop" id="lesson-modal" hidden>
+    <div class="modal-dialog modal-lg" role="dialog" aria-modal="true" aria-labelledby="lesson-modal-title">
+      <div class="modal-header">
+        <div>
+          <span class="back-pill">↩ 土台のさかのぼり確認</span>
+          <h2 id="lesson-modal-title">基礎レッスン</h2>
+        </div>
+        <button class="btn btn-primary btn-sm" id="close-lesson-modal-btn" type="button">← 解説に戻る</button>
+      </div>
+      <div class="modal-body" id="lesson-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 設定・購入管理モーダル -->
+  <div class="modal-backdrop" id="data-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="data-modal-title">
+      <div class="modal-header">
+        <h2 id="data-modal-title">⚙️ 設定・購入管理</h2>
+        <button class="icon-close-btn" id="close-data-modal-btn" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body data-modal-body">
+        <div class="plan-status-card" id="data-plan-card">
+          <div>
+            <div class="plan-status-label">現在のプラン</div>
+            <div class="plan-status-name" id="data-plan-name">無料お試し版（6単元・36問）</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="data-open-paywall-btn">👑 フル版を解放</button>
+            <button type="button" class="btn btn-outline btn-sm" id="data-restore-btn">購入を復元</button>
+          </div>
+        </div>
+        <div class="sandbox-reset-row" id="sandbox-reset-row" hidden>
+          <span class="muted-text">※ブラウザ確認用プレビューモード</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="sandbox-reset-pro-btn">無料版に戻す（テスト用）</button>
+        </div>
+
+        <p class="muted-text">学習履歴・復習ボックス・下書きメモはこの端末内に自動保存されています。機種変更時などにJSONでバックアップできます。</p>
+        <div class="data-actions-grid">
+          <button class="btn btn-outline" id="data-open-tutorial-btn" type="button">📘 使い方＆便利機能ツアーを見る</button>
+          <button class="btn btn-outline" id="export-data-btn" type="button">📤 バックアップをJSONで書き出す</button>
+          <label class="btn btn-outline file-btn">
+            📥 JSONを読み込んで復元
+            <input type="file" id="import-data-input" accept="application/json" hidden />
+          </label>
+          <button class="btn btn-danger-outline" id="reset-data-btn" type="button">🗑️ 学習データを初期化する</button>
+        </div>
+        <div class="legal-links-row">
+          <button type="button" class="link-btn" data-open-legal="privacy">プライバシーポリシー</button>
+          <span>・</span>
+          <button type="button" class="link-btn" data-open-legal="terms">利用規約</button>
+          <span>・</span>
+          <button type="button" class="link-btn" data-open-legal="support">サポート</button>
+        </div>
+        <div class="data-status-msg" id="data-status-msg" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 課金ペイウォールモーダル -->
+  <div class="modal-backdrop" id="paywall-modal" hidden>
+    <div class="modal-dialog modal-paywall" role="dialog" aria-modal="true" aria-labelledby="paywall-title">
+      <div class="modal-header paywall-header">
+        <div>
+          <span class="pro-pill">👑 フル版（買い切り・追加課金なし）</span>
+          <h2 id="paywall-title">全30単元・180問・60分CBT模試を解放</h2>
+        </div>
+        <button class="icon-close-btn" id="close-paywall-btn" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="paywall-lead" id="paywall-context-msg">この単元・模試はフル版でご利用いただけます。一度の購入で、ずっと全機能が使えます。</p>
+
+        <div class="paywall-compare">
+          <div class="pw-col pw-free">
+            <div class="pw-col-title">無料お試し版</div>
+            <ul>
+              <li>Stage 1 超入門（5単元）</li>
+              <li>Stage 2 現金と過不足（1単元）</li>
+              <li>確認テスト 36問・お試し道場</li>
+              <li>5要素フラッシュ特訓（ずっと無料）</li>
+              <li>方眼計算メモ・電卓・辞書</li>
+            </ul>
+          </div>
+          <div class="pw-col pw-pro">
+            <div class="pw-col-title">フル版 <span class="pw-badge">おすすめ</span></div>
+            <ul>
+              <li><strong>全30単元</strong>（日常取引〜決算・精算表）</li>
+              <li><strong>全180問</strong>（数字シャッフル＆補助簿複数選択）</li>
+              <li><strong>特訓道場 全6種</strong>（5/10/20問）</li>
+              <li><strong>60分CBT本番模試 全3回</strong>（計300点分）</li>
+              <li><strong>スマート復習・無制限オフライン</strong></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="paywall-price-box">
+          <div class="pw-price-main"><span id="paywall-price-label">¥600</span><small>（税込・買い切り）</small></div>
+          <div class="pw-price-sub">月額課金・サブスクなし ／ ランチ1回分で合格までずっと使える</div>
+        </div>
+
+        <button type="button" class="btn btn-pro-cta btn-lg" id="buy-pro-btn">
+          🔓 フル版を解放して学習を続ける（¥600）
+        </button>
+        <div class="paywall-secondary-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="restore-pro-btn">↻ 購入を復元する</button>
+        </div>
+        <div class="data-status-msg" id="paywall-status-msg" hidden></div>
+
+        <div class="paywall-legal">
+          <div class="legal-links-row">
+            <button type="button" class="link-btn" data-open-legal="terms">利用規約</button>
+            <span>・</span>
+            <button type="button" class="link-btn" data-open-legal="privacy">プライバシーポリシー</button>
+            <span>・</span>
+            <button type="button" class="link-btn" data-open-legal="support">サポート</button>
+          </div>
+          <p class="disclaimer-text">※お支払いはApple IDアカウントに請求されます。買い切り型のため自動更新はありません。<br/>※本アプリは非公式の学習支援アプリであり、日本商工会議所・各地商工会議所とは関係ありません。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 法務モーダル -->
+  <div class="modal-backdrop" id="legal-modal" hidden>
+    <div class="modal-dialog modal-lg" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+      <div class="modal-header">
+        <h2 id="legal-modal-title">プライバシーポリシー</h2>
+        <button class="icon-close-btn" id="close-legal-modal-btn" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body legal-modal-body" id="legal-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 初回チュートリアル -->
+  <div class="modal-backdrop" id="welcome-modal" hidden>
+    <div class="modal-dialog modal-lg" role="dialog" aria-modal="true" aria-labelledby="welcome-modal-title">
+      <div class="modal-header">
+        <div>
+          <span class="back-pill">📘 使い方 ＆ 便利機能ツアー</span>
+          <h2 id="welcome-modal-title">簿記3級マスター 5つの便利機能</h2>
+        </div>
+        <button class="icon-close-btn" id="close-welcome-modal-btn" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="tuto-tabs" id="tuto-tabs" role="tablist" aria-label="チュートリアル項目">
+        <button type="button" class="tuto-tab active" data-tuto-step="0" role="tab">1. 合格ルート</button>
+        <button type="button" class="tuto-tab" data-tuto-step="1" role="tab">2. 用語＆5要素</button>
+        <button type="button" class="tuto-tab" data-tuto-step="2" role="tab">3. 計算メモ</button>
+        <button type="button" class="tuto-tab" data-tuto-step="3" role="tab">4. 簿記電卓</button>
+        <button type="button" class="tuto-tab" data-tuto-step="4" role="tab">5. 自動復習</button>
+      </div>
+      <div class="modal-body tuto-modal-body">
+        <div id="tuto-slide-container"></div>
+      </div>
+      <div class="tuto-footer">
+        <button type="button" class="btn btn-ghost btn-sm" id="tuto-skip-btn">スキップ</button>
+        <div class="tuto-footer-right">
+          <button type="button" class="btn btn-outline" id="tuto-prev-btn" disabled>← 前へ</button>
+          <button type="button" class="btn btn-primary" id="tuto-next-btn">次へ →</button>
+          <button type="button" class="btn btn-primary" id="welcome-start-btn" hidden>さっそく無料ではじめる！</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- お祝いモーダル -->
+  <div class="modal-backdrop" id="celebration-modal" hidden>
+    <div class="modal-dialog celeb-dialog" role="dialog" aria-modal="true" aria-labelledby="celeb-title">
+      <div class="modal-body celeb-body">
+        <div class="celeb-emoji" aria-hidden="true" id="celeb-emoji">🎉</div>
+        <span class="pill success" id="celeb-badge">マイルストーン達成！</span>
+        <h2 id="celeb-title">おめでとうございます！</h2>
+        <p id="celeb-message"></p>
+        <button type="button" class="btn btn-primary btn-lg" id="close-celeb-modal-btn">やったー！次へ進む</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script defer src="js/glossary.js?v=2"></script>
+  <script defer src="js/lessons-s1-s3.js?v=2"></script>
+  <script defer src="js/lessons-s4-s5.js?v=2"></script>
+  <script defer src="js/questions-s1-s2.js?v=2"></script>
+  <script defer src="js/questions-s3.js?v=2"></script>
+  <script defer src="js/questions-s4-s5.js?v=2"></script>
+  <script defer src="js/mock-exam.js?v=2"></script>
+  <script defer src="js/store-billing.js?v=2"></script>
+  <script defer src="js/handwriting.js?v=2"></script>
+  <script defer src="js/app.js?v=2"></script>
+</body>
+</html>
