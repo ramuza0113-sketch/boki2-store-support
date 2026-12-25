@@ -568,30 +568,42 @@
   function calcKey(k) {
     const disp = () => { $("#calc-display").textContent = calcDisplay; $("#calc-expr").textContent = calcExpr || "\u00a0"; };
     if (k === "C") { calcDisplay = "0"; calcExpr = ""; calcPendingOp = null; calcPrevVal = null; calcResetNext = false; return disp(); }
-    if (k === "BS") { calcDisplay = calcDisplay.length > 1 ? calcDisplay.slice(0, -1) : "0"; return disp(); }
+    if (k === "BS") {
+      if (calcResetNext || calcDisplay === "エラー") { calcDisplay = "0"; calcResetNext = false; }
+      else { calcDisplay = calcDisplay.length > 1 ? calcDisplay.slice(0, -1) : "0"; }
+      return disp();
+    }
     if (k === "TAX") {
+      if (calcDisplay === "エラー") return disp();
+      if (calcPendingOp && !calcResetNext) calcKey("=");
+      if (calcDisplay === "エラー") return disp();
       const v = Number(calcDisplay);
-      if (Number.isFinite(v)) { calcExpr = `${calcDisplay} × 1.1`; calcDisplay = String(Math.round(v * 1.1 * 100) / 100); calcResetNext = true; }
+      if (Number.isFinite(v)) { calcExpr = `${calcDisplay} × 1.1`; calcDisplay = String(Number((v * 1.1).toPrecision(12))); calcResetNext = true; }
       return disp();
     }
     if (["+", "-", "*", "/"].includes(k)) {
+      if (calcDisplay === "エラー") return disp();
       if (calcPendingOp && !calcResetNext) calcKey("=");
+      if (calcDisplay === "エラー") return disp();
       calcPrevVal = Number(calcDisplay); calcPendingOp = k;
       calcExpr = `${calcDisplay} ${{ "+": "＋", "-": "−", "*": "×", "/": "÷" }[k]}`;
       calcResetNext = true; return disp();
     }
     if (k === "=") {
-      if (!calcPendingOp || calcPrevVal === null) return;
+      if (!calcPendingOp || calcPrevVal === null || calcDisplay === "エラー") return disp();
       const b = Number(calcDisplay);
+      if (calcPendingOp === "/" && b === 0) {
+        calcDisplay = "エラー"; calcExpr = ""; calcPendingOp = null; calcPrevVal = null; calcResetNext = true; return disp();
+      }
       let r = b;
       if (calcPendingOp === "+") r = calcPrevVal + b;
       else if (calcPendingOp === "-") r = calcPrevVal - b;
       else if (calcPendingOp === "*") r = calcPrevVal * b;
-      else if (calcPendingOp === "/") r = b === 0 ? 0 : calcPrevVal / b;
-      calcDisplay = String(Math.round(r * 1000) / 1000);
+      else if (calcPendingOp === "/") r = calcPrevVal / b;
+      calcDisplay = Number.isFinite(r) ? String(Number(r.toPrecision(12))) : "エラー";
       calcExpr = ""; calcPendingOp = null; calcPrevVal = null; calcResetNext = true; return disp();
     }
-    if (calcResetNext) { calcDisplay = k === "." ? "0." : (k === "00" ? "0" : k); calcResetNext = false; }
+    if (calcResetNext || calcDisplay === "エラー") { calcDisplay = k === "." ? "0." : (k === "00" ? "0" : k); calcResetNext = false; }
     else {
       if (k === "." && calcDisplay.includes(".")) return;
       calcDisplay = (calcDisplay === "0" && k !== ".") ? (k === "00" ? "0" : k) : calcDisplay + k;
