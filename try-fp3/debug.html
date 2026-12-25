@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>🔍 FP3級マスター デバッグ・2026年法令監査ツール</title>
+  <style>
+    :root {
+      --bg: #f4f6fc;
+      --card: #ffffff;
+      --border: #d7dfef;
+      --text: #0f172a;
+      --muted: #526074;
+      --primary: #4f46e5;
+      --primary-soft: #eef2ff;
+      --ok: #059669;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --err: #dc2626;
+      --err-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Hiragino Sans", "Yu Gothic UI", system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 18px 14px 60px; line-height: 1.55; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    header h1 { margin: 0; font-size: 20px; font-weight: 900; }
+    header p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, a.btn { font: inherit; font-size: 13px; font-weight: 700; border-radius: 10px; padding: 9px 14px; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 24px; font-weight: 900; margin-top: 2px; }
+    .kpi-val.ok { color: var(--ok); }
+    .kpi-val.err { color: var(--err); }
+    .kpi-val.warn { color: var(--warn); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .tab { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); font-size: 13px; font-weight: 700; }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .badge.err { background: var(--err-bg); color: var(--err); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .badge.info { background: var(--primary-soft); color: var(--primary); }
+    .item-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: #fafbff; }
+    .item-card.has-err { border-left: 4px solid var(--err); background: #fff5f5; }
+    .item-card.has-warn { border-left: 4px solid var(--warn); background: #fffbeb; }
+    .item-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .q-text { font-weight: 700; font-size: 14px; margin: 4px 0 6px; }
+    .ans-box { background: var(--primary-soft); border: 1px solid #c7d2fe; border-radius: 8px; padding: 8px 10px; font-size: 13px; margin-bottom: 6px; }
+    .expl { font-size: 12.5px; color: var(--muted); }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+    .filter-bar input, .filter-bar select { font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: #fff; }
+    .iframe-wrap { margin-top: 12px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #e2e8f0; display: flex; justify-content: center; padding: 12px; }
+    iframe#qa-frame { border: 2px solid #0f172a; border-radius: 16px; background: #fff; width: 375px; height: 640px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>🔍 FP3級マスター デバッグ・品質監査ツール</h1>
+        <p>全6分野30単元・150スライド・辞書・フラッシュ60枚・180問・CBT模試3回分・スマホ幅はみ出しを一括チェック</p>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="primary" id="run-audit-btn">▶ 全問シャッフル耐久テスト再実行</button>
+        <button type="button" id="run-scan-btn">📐 スマホ幅（320 / 375 / 768px）表示スキャン</button>
+        <a class="btn" href="index.html">📱 アプリ本体を開く</a>
+      </div>
+    </header>
+    <div class="kpi-grid" id="kpi-grid"></div>
+    <div class="tabs" id="tabs">
+      <button type="button" class="tab active" data-tab="summary">⚠️ 診断サマリー</button>
+      <button type="button" class="tab" data-tab="scan">📐 実画面 DOM スキャン</button>
+      <button type="button" class="tab" data-tab="questions">✍️ 全180問 検品</button>
+      <button type="button" class="tab" data-tab="mocks">⏱️ 模試3回分</button>
+      <button type="button" class="tab" data-tab="slides">📘 全150スライド</button>
+    </div>
+    <div id="tab-content"></div>
+  </div>
+
+  <script src="js/glossary.js?v=1"></script>
+  <script src="js/lessons-f1-f3.js?v=1"></script>
+  <script src="js/lessons-f4-f6.js?v=1"></script>
+  <script src="js/questions-f1-f3.js?v=1"></script>
+  <script src="js/questions-f4-f6.js?v=1"></script>
+  <script src="js/mock-exam.js?v=1"></script>
+  <script src="js/store-billing.js?v=1"></script>
+  <script>
+    (function () {
+      const App = window.FPApp;
+      let activeTab = "summary";
+      let qStage = "all", qType = "all", qSearch = "", qShuffle = false;
+      let audit = null, scanResults = null, consoleErrors = [], scanning = false;
+      const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      const htmlTagRe = /<\/?[a-zA-Z][^>]*>|&[a-zA-Z]+;/;
+
+      function runAudit(trials = 30) {
+        const errors = [], warnings = [], itemIssues = {};
+        const addErr = (id, code, msg) => { errors.push({ id, code, msg }); (itemIssues[id] = itemIssues[id] || []).push({ level: "err", msg: `[${code}] ${msg}` }); };
+        const addWarn = (id, code, msg) => { warnings.push({ id, code, msg }); (itemIssues[id] = itemIssues[id] || []).push({ level: "warn", msg: `[${code}] ${msg}` }); };
+        const check = (id, w, v) => {
+          if (typeof v !== "string") return;
+          if (htmlTagRe.test(v)) addErr(id, "RAW_HTML", `${w}: ${v.slice(0, 50)}`);
+          if (/\bundefined\b|\bNaN\b|\[object Object\]|\$\{/.test(v)) addErr(id, "BAD_TOKEN", `${w}: ${v.slice(0, 50)}`);
+          (v.match(/\[\[([^\]]+)\]\]/g) || []).forEach(m => { const t = m.slice(2, -2); if (!App.glossary[t]) addErr(id, "MISSING_GLOSSARY", `${w}: [[${t}]]`); });
+        };
+
+        let slides = 0;
+        App.lessons.forEach(l => {
+          check(l.id, "title", l.title); check(l.id, "subtitle", l.subtitle);
+          l.slides.forEach((s, i) => { slides++; check(l.id, `s${i+1}.title`, s.title); check(l.id, `s${i+1}.body`, s.body); check(l.id, `s${i+1}.kp`, s.keyPoint); });
+        });
+
+        let totalTrials = 0;
+        App.questions.forEach(q => {
+          const hasGen = typeof q.generator === "function";
+          const runs = hasGen ? trials + 1 : 1;
+          for (let r = 0; r < runs; r++) {
+            totalTrials++;
+            const inst = hasGen ? Object.assign({}, q, q.generator(r > 0)) : q;
+            if (r === 0) { check(q.id, "q", inst.question); check(q.id, "exp", inst.explanation); check(q.id, "cm", inst.commonMistake); }
+            if (inst.type === "ox" && typeof inst.answer !== "boolean") addErr(q.id, "BAD_OX", "boolean needed");
+            if (inst.type === "choice" && (!Number.isInteger(inst.answerIndex) || inst.answerIndex < 0 || inst.answerIndex >= inst.options.length)) addErr(q.id, "BAD_IDX", "choice");
+            if (inst.type === "number") {
+              const en = String(inst.explanation || "").replace(/,/g, "");
+              (inst.fields || []).forEach(f => {
+                if (typeof f.answer !== "number" || !Number.isFinite(f.answer)) addErr(q.id, "BAD_NUM", f.label);
+                else if (r === 0 && Math.abs(f.answer) > 0 && !en.includes(String(Math.abs(f.answer)))) addWarn(q.id, "NUM_EXPL", `${f.label}=${f.answer}`);
+              });
+            }
+          }
+        });
+
+        const mocks = App.mockExams.map(ex => {
+          let total = 0;
+          ex.sections.forEach(sec => sec.items.forEach(it => {
+            check(it.id, "q", it.question); check(it.id, "exp", it.explanation);
+            if (it.type === "number") total += (it.fields || []).length * it.points;
+            else total += it.points;
+          }));
+          if (total !== ex.totalPoints) addErr(ex.id, "MOCK_TOTAL", `${total} != ${ex.totalPoints}`);
+          return { id: ex.id, total };
+        });
+
+        audit = { lessons: App.lessons.length, slides, glossary: Object.keys(App.glossary).length, cards: App.flashDecks.reduce((s, d) => s + d.cards.length, 0), questions: App.questions.length, trials: totalTrials, mocks, errors, warnings, itemIssues };
+        renderKPIs(); renderTab();
+      }
+
+      function renderKPIs() {
+        const a = audit;
+        document.getElementById("kpi-grid").innerHTML = `
+          <div class="kpi"><div class="kpi-label">エラー件数</div><div class="kpi-val ${a.errors.length ? "err" : "ok"}">${a.errors.length}</div></div>
+          <div class="kpi"><div class="kpi-label">警告件数</div><div class="kpi-val ${a.warnings.length ? "warn" : "ok"}">${a.warnings.length}</div></div>
+          <div class="kpi"><div class="kpi-label">単元 / スライド</div><div class="kpi-val">${a.lessons} / ${a.slides}</div></div>
+          <div class="kpi"><div class="kpi-label">問題数（耐久）</div><div class="kpi-val">${a.questions} <span style="font-size:12px;color:var(--muted);">(${a.trials})</span></div></div>
+          <div class="kpi"><div class="kpi-label">辞書 / フラッシュ</div><div class="kpi-val">${a.glossary} / ${a.cards}</div></div>
+          <div class="kpi"><div class="kpi-label">模試 配点合計</div><div class="kpi-val ok">${a.mocks.map(m => m.total).join("/")}</div></div>`;
+      }
+
+      function renderTab() {
+        document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === activeTab));
+        const root = document.getElementById("tab-content");
+        if (activeTab === "summary") {
+          root.innerHTML = `<div class="panel"><h2>${audit.errors.length === 0 ? "✅ 全チェック合格！" : "⚠️ 要修正項目あり"}</h2>
+            ${audit.errors.map(e => `<div class="item-card has-err"><span class="badge err">${esc(e.code)}</span> ${esc(e.id)}: ${esc(e.msg)}</div>`).join("")}
+            ${audit.warnings.map(w => `<div class="item-card has-warn"><span class="badge warn">${esc(w.code)}</span> ${esc(w.id)}: ${esc(w.msg)}</div>`).join("")}
+            ${!audit.errors.length && !audit.warnings.length ? `<div class="ans-box">🎉 エラー0件・警告0件！2026年法令基準のFP3級データ＆UIはすべてクリーンです。</div>` : ""}
+          </div>`;
+        } else if (activeTab === "scan") {
+          const pass = scanResults ? scanResults.filter(r => r.ok).length : 0;
+          root.innerHTML = `<div class="panel">
+            <h2>📐 実画面 DOM ＆ スマホ幅はみ出しスキャン</h2>
+            <p class="expl">320px / 375px / 768px × 全5タブで横スクロールはみ出し・JSエラー・未展開トークンを自動検証します。</p>
+            <button type="button" class="primary" id="run-scan-inline" ${scanning ? "disabled" : ""}>${scanning ? "スキャン中..." : "▶ スキャン開始"}</button>
+            ${scanResults ? `<div style="margin-top:10px;"><span class="badge ${pass === scanResults.length && !consoleErrors.length ? "ok" : "err"}">${pass} / ${scanResults.length} PASS</span> <span class="badge ${!consoleErrors.length ? "ok" : "err"}">JSエラー: ${consoleErrors.length}件</span></div>` +
+              `<div style="margin-top:10px;">${scanResults.map(r => `<div class="item-card ${r.ok ? "" : "has-err"}"><span class="badge ${r.ok ? "ok" : "err"}">${r.ok ? "PASS" : "FAIL"}</span> <strong>${r.width}px / ${esc(r.view)}</strong> — overflow=${r.overflow}px / badTokens=${r.badTokens}</div>`).join("")}</div>` : ""}
+            <div class="iframe-wrap"><iframe id="qa-frame" src="index.html" title="FP3 QA"></iframe></div>
+          </div>`;
+        } else if (activeTab === "questions") {
+          const list = App.questions.filter(q => (qStage === "all" || String(q.stage) === qStage) && (qType === "all" || q.type === qType) && (!qSearch.trim() || `${q.id} ${q.lessonId} ${q.question || ""}`.includes(qSearch.trim())));
+          root.innerHTML = `<div class="panel"><div class="filter-bar">
+            <select id="f-stage"><option value="all">全6分野</option>${[1,2,3,4,5,6].map(s => `<option value="${s}" ${qStage === String(s) ? "selected" : ""}>分野${s}</option>`).join("")}</select>
+            <select id="f-type"><option value="all">全形式</option><option value="ox">ox</option><option value="choice">choice</option><option value="number">number</option></select>
+            <input type="search" id="f-search" placeholder="検索" value="${esc(qSearch)}" />
+            <button type="button" id="q-shuf-btn">🔀 シャッフル再生成</button>
+            <span class="badge info">${list.length}問</span>
+          </div>${list.map(q => {
+            const inst = q.generator ? Object.assign({}, q, q.generator(qShuffle)) : q;
+            const ans = inst.type === "ox" ? (inst.answer ? "⭕ 正しい" : "❌ 誤り") : inst.type === "choice" ? inst.options[inst.answerIndex] : (inst.fields || []).map(f => `${f.label}=${f.answer}${f.unit || ""}`).join(" ／ ");
+            return `<div class="item-card"><div class="item-head"><span class="badge info">${esc(q.id)}</span><span class="badge ok">${esc(inst.type)}</span></div><div class="q-text">${esc(inst.question)}</div><div class="ans-box">${esc(ans)}</div><div class="expl">${esc(inst.explanation)}</div></div>`;
+          }).join("")}</div>`;
+        } else if (activeTab === "mocks") {
+          root.innerHTML = App.mockExams.map(ex => `<div class="panel"><h3>${esc(ex.title)}（${ex.totalPoints}点満点）</h3>${ex.sections.map(s => `<h4>${esc(s.title)}</h4>` + s.items.map(it => {
+            const ans = it.type === "ox" ? (it.answer ? "⭕" : "❌") : it.type === "choice" ? it.options[it.answerIndex] : (it.fields || []).map(f => `${f.label}=${f.answer}${f.unit || ""}`).join(" / ");
+            return `<div class="item-card"><span class="badge info">${esc(it.id)}</span> ${esc(it.question)}<div class="ans-box">${esc(ans)}</div><div class="expl">${esc(it.explanation)}</div></div>`;
+          }).join("")).join("")}</div>`).join("");
+        } else {
+          root.innerHTML = App.lessons.map(l => `<div class="panel"><h3>${esc(l.id)} ${esc(l.title)}</h3>${l.slides.map((s, i) => `<div class="item-card"><strong>STEP ${i+1}: ${esc(s.title)}</strong> <span class="badge info">${esc(s.diagram?.type || "")}</span><div class="expl">${esc(s.body)}</div></div>`).join("")}</div>`).join("");
+        }
+      }
+
+      async function runScan() {
+        activeTab = "scan"; scanning = true; scanResults = []; consoleErrors = []; renderTab();
+        const frame = document.getElementById("qa-frame");
+        await new Promise(res => frame.contentDocument?.readyState === "complete" ? setTimeout(res, 400) : frame.addEventListener("load", () => setTimeout(res, 500), { once: true }));
+        const doc = frame.contentDocument, win = frame.contentWindow;
+        win.addEventListener("error", ev => consoleErrors.push(ev.message || String(ev.error)));
+        win.addEventListener("unhandledrejection", ev => consoleErrors.push(String(ev.reason)));
+        const skip = doc.getElementById("tuto-skip-btn");
+        if (skip && doc.getElementById("welcome-modal") && !doc.getElementById("welcome-modal").hidden) skip.click();
+        for (const w of [320, 375, 768]) {
+          frame.style.width = `${w}px`;
+          for (const v of ["home", "learn", "flash", "practice", "mock"]) {
+            const btn = doc.querySelector(`[data-view="${v}"]`);
+            if (btn) btn.click();
+            await new Promise(r => setTimeout(r, 120));
+            const overflow = Math.max(0, doc.documentElement.scrollWidth - doc.documentElement.clientWidth);
+            const txt = doc.getElementById("main-content")?.innerText || "";
+            const badTokens = (txt.match(/\bundefined\b|\bNaN\b|<strong|\$\{/g) || []).length;
+            scanResults.push({ width: w, view: v, overflow, badTokens, ok: overflow <= 1 && badTokens === 0 });
+          }
+        }
+        scanning = false; renderTab();
+      }
+
+      document.addEventListener("click", e => {
+        const t = e.target.closest(".tab");
+        if (t) { activeTab = t.dataset.tab; renderTab(); return; }
+        if (e.target.id === "run-audit-btn") runAudit(60);
+        if (e.target.id === "run-scan-btn" || e.target.id === "run-scan-inline") runScan();
+        if (e.target.id === "q-shuf-btn") { qShuffle = true; renderTab(); }
+      });
+      document.addEventListener("change", e => {
+        if (e.target.id === "f-stage") { qStage = e.target.value; renderTab(); }
+        if (e.target.id === "f-type") { qType = e.target.value; renderTab(); }
+      });
+      document.addEventListener("input", e => {
+        if (e.target.id === "f-search") { qSearch = e.target.value; renderTab(); }
+      });
+      runAudit(30);
+    })();
+  </script>
+</body>
+</html>
