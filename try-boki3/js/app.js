@@ -1272,7 +1272,7 @@
   }
 
   function renderJournalInputHTML(prefix, q, savedAns, disabled) {
-    const rows = q.maxRows || 2;
+    const rows = Math.max(q.maxRows || 2, (q.debit || []).length, (q.credit || []).length);
     const debitRows = [];
     const creditRows = [];
     const opts = (selected) =>

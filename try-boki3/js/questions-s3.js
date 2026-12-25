@@ -26,14 +26,14 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       ],
       answer: 0,
       hint: "その資産を「使える状態にするまで」にかかったコストはどう扱うでしょう？",
-      explanation: "購入時の仲介手数料・引取運賃・据付費・整地費用などの付随費用は、その固定資産の<strong>取得原価</strong>に含めて資産計上します。"
+      explanation: "購入時の仲介手数料・引取運賃・据付費・整地費用などの付随費用は、その固定資産の「取得原価」に含めて資産計上します。"
     },
     {
       id: "q-3-1-2",
       lessonId: "3-1",
       level: 1,
       type: "choice",
-      prompt: "次の固定資産のうち、原則として減価償却を<strong>行わない</strong>ものはどれですか？",
+      prompt: "次の固定資産のうち、原則として減価償却を【行わない】ものはどれですか？",
       options: [
         "土地",
         "建物",
@@ -42,14 +42,14 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       ],
       answer: 0,
       hint: "時間がたっても価値がすり減らない資産です。",
-      explanation: "<strong>土地</strong>は使用や時間の経過によって価値が減少しないため、減価償却を行わない非償却資産です。"
+      explanation: "「土地」は使用や時間の経過によって価値が減少しないため、減価償却を行わない非償却資産です。"
     },
     {
       id: "q-3-1-3",
       lessonId: "3-1",
       level: 1,
       type: "choice",
-      prompt: "車両運搬具を購入したときの支払項目のうち、取得原価に<strong>含めない</strong>（費用処理する）ものはどれですか？",
+      prompt: "車両運搬具を購入したときの支払項目のうち、取得原価に【含めない】（費用処理する）ものはどれですか？",
       options: [
         "自動車税・保険料",
         "車両本体価格",
@@ -58,7 +58,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       ],
       answer: 0,
       hint: "税金や保険料は車両本体を使い始めてからの維持コストにあたります。",
-      explanation: "自動車税や自賠責保険料・任意保険料は取得原価に含めず、<strong>租税公課</strong>や<strong>保険料</strong>として費用処理します。"
+      explanation: "自動車税や自賠責保険料・任意保険料は取得原価に含めず、「租税公課」や「保険料」として費用処理します。"
     },
     {
       id: "q-3-1-4",
@@ -81,7 +81,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
               { account: "現金", amount: fee }
             ]
           },
-          explanation: `土地の取得原価は ${fmt(price)} ＋ ${fmt(fee)} ＝ <strong>${fmt(total)}円</strong>。借方「土地 ${fmt(total)}」、貸方「当座預金 ${fmt(price)}」「現金 ${fmt(fee)}」です。`
+          explanation: `土地の取得原価は ${fmt(price)} ＋ ${fmt(fee)} ＝ 「${fmt(total)}円」。借方「土地 ${fmt(total)}」、貸方「当座預金 ${fmt(price)}」「現金 ${fmt(fee)}」です。`
         };
       }
     },
@@ -106,7 +106,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
               { account: "現金", amount: fee }
             ]
           },
-          explanation: `搬入・据付費用は備品の取得原価に含めます（${fmt(price)} ＋ ${fmt(fee)} ＝ ${fmt(total)}円）。商品以外のツケなので貸方は<strong>未払金</strong>です。`
+          explanation: `搬入・据付費用は備品の取得原価に含めます（${fmt(price)} ＋ ${fmt(fee)} ＝ ${fmt(total)}円）。商品以外のツケなので貸方は「未払金」です。`
         };
       }
     },
@@ -133,7 +133,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
             ],
             credit: [{ account: "普通預金", amount: totalPay }]
           },
-          explanation: `車両運搬具＝ ${fmt(price)} ＋ ${fmt(regFee)} ＝ <strong>${fmt(assetCost)}円</strong>。自動車税 ${fmt(tax)}円 は<strong>租税公課</strong>として費用処理します。`
+          explanation: `車両運搬具＝ ${fmt(price)} ＋ ${fmt(regFee)} ＝ 「${fmt(assetCost)}円」。自動車税 ${fmt(tax)}円 は「租税公課」として費用処理します。`
         };
       }
     },
@@ -153,7 +153,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       ],
       answer: 0,
       hint: "減価償却累計額は資産のマイナス（評価勘定）です。",
-      explanation: "帳簿価額は、<strong>取得原価 − 減価償却累計額</strong>で計算します。売却損益は「売却価額 − 帳簿価額」で求めます。"
+      explanation: "帳簿価額は、「取得原価 − 減価償却累計額」で計算します。売却損益は「売却価額 − 帳簿価額」で求めます。"
     },
     {
       id: "q-3-2-2",
@@ -169,7 +169,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       ],
       answer: 0,
       hint: "帳簿価額より安く売れたら、得でしょうか損でしょうか？",
-      explanation: "120,000円 − 150,000円 ＝ −30,000円。帳簿価額より安く売れたので、借方に<strong>固定資産売却損 30,000円</strong>を計上します。"
+      explanation: "120,000円 − 150,000円 ＝ −30,000円。帳簿価額より安く売れたので、借方に「固定資産売却損 30,000円」を計上します。"
     },
     {
       id: "q-3-2-3",
@@ -185,7 +185,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       ],
       answer: 0,
       hint: "当期に実際に使った期間だけ費用配分します。",
-      explanation: "期中売却では、当期首から売却日までの<strong>月割計算</strong>で「減価償却費」を借方に計上したうえで、売却損益を計算します。"
+      explanation: "期中売却では、当期首から売却日までの「月割計算」で「減価償却費」を借方に計上したうえで、売却損益を計算します。"
     },
     {
       id: "q-3-2-4",
@@ -216,7 +216,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
           prompt: `期首に、備品（取得原価 ${fmt(scenario.cost)}円、備品減価償却累計額 ${fmt(scenario.accum)}円、間接法）を ${fmt(scenario.sale)}円 で売却し、代金は翌月末に受け取ることとした。`,
           hint: `帳簿価額は ${fmt(scenario.cost)} − ${fmt(scenario.accum)} ＝ ${fmt(bookVal)}円。売却価額との差額が売却損益です。`,
           answer: { debit, credit },
-          explanation: `帳簿価額 ${fmt(bookVal)}円 に対し売却価額 ${fmt(scenario.sale)}円。差額 ${fmt(Math.abs(diff))}円 は${diff < 0 ? "<strong>固定資産売却損</strong>（借方）" : "<strong>固定資産売却益</strong>（貸方）"}になります。`
+          explanation: `帳簿価額 ${fmt(bookVal)}円 に対し売却価額 ${fmt(scenario.sale)}円。差額 ${fmt(Math.abs(diff))}円 は${diff < 0 ? "「固定資産売却損」（借方）" : "「固定資産売却益」（貸方）"}になります。`
         };
       }
     },
@@ -225,6 +225,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       lessonId: "3-2",
       level: 2,
       type: "journal",
+      maxRows: 4,
       hasShuffle: true,
       accountChoices: ["車両運搬具", "車両運搬具減価償却累計額", "減価償却費", "普通預金", "未収金", "固定資産売却益", "固定資産売却損"],
       generator(useShuffle) {
@@ -252,7 +253,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
           prompt: `当期（決算日3月31日）の${scenario.dateLabel}に、車両運搬具（取得原価 ${fmt(scenario.cost)}円、期首減価償却累計額 ${fmt(scenario.accum)}円、定額法・耐用年数${scenario.life}年・残存価額0円・間接法）を ${fmt(scenario.sale)}円 で売却し、代金は普通預金に振り込まれた。`,
           hint: `当期の減価償却費は年間 ${fmt(annualDep)}円 の ${scenario.months}/12 ＝ ${fmt(currentDep)}円 です。`,
           answer: { debit, credit },
-          explanation: `当期償却費＝${fmt(annualDep)}×${scenario.months}/12＝<strong>${fmt(currentDep)}円</strong>。売却時の帳簿価額＝${fmt(scenario.cost)}−${fmt(scenario.accum)}−${fmt(currentDep)}＝${fmt(bookVal)}円。売却価額 ${fmt(scenario.sale)}円 との差額 ${fmt(Math.abs(diff))}円 は${diff < 0 ? "<strong>固定資産売却損</strong>（借方）" : "<strong>固定資産売却益</strong>（貸方）"}です。`
+          explanation: `当期償却費＝${fmt(annualDep)}×${scenario.months}/12＝「${fmt(currentDep)}円」。売却時の帳簿価額＝${fmt(scenario.cost)}−${fmt(scenario.accum)}−${fmt(currentDep)}＝${fmt(bookVal)}円。売却価額 ${fmt(scenario.sale)}円 との差額 ${fmt(Math.abs(diff))}円 は${diff < 0 ? "「固定資産売却損」（借方）" : "「固定資産売却益」（貸方）"}です。`
         };
       }
     },
@@ -276,7 +277,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
           hint: `期首から${scenario.months}か月分の減価償却費をさらに差し引きます。`,
           unit: "円",
           answer: bookVal,
-          explanation: `年間償却費＝${fmt(scenario.cost)}÷${scenario.life}＝${fmt(annualDep)}円。${scenario.months}か月分＝${fmt(currentDep)}円。帳簿価額＝${fmt(scenario.cost)}−${fmt(scenario.accum)}−${fmt(currentDep)}＝<strong>${fmt(bookVal)}円</strong>です。`
+          explanation: `年間償却費＝${fmt(scenario.cost)}÷${scenario.life}＝${fmt(annualDep)}円。${scenario.months}か月分＝${fmt(currentDep)}円。帳簿価額＝${fmt(scenario.cost)}−${fmt(scenario.accum)}−${fmt(currentDep)}＝「${fmt(bookVal)}円」です。`
         };
       }
     },
@@ -296,7 +297,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       ],
       answer: 0,
       hint: "あとで税務署へ代わりに納付する義務です。",
-      explanation: "給料から源泉徴収した所得税は、会社が一時的に預かっている負債なので<strong>所得税預り金</strong>（または預り金）で処理します。"
+      explanation: "給料から源泉徴収した所得税は、会社が一時的に預かっている負債なので「所得税預り金」（または預り金）で処理します。"
     },
     {
       id: "q-3-3-2",
@@ -312,7 +313,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       ],
       answer: 0,
       hint: "法律で定められた福利厚生のための費用です。",
-      explanation: "社会保険料の会社負担分は<strong>法定福利費</strong>（費用）、従業員負担分は<strong>社会保険料預り金</strong>（負債）で処理します。"
+      explanation: "社会保険料の会社負担分は「法定福利費」（費用）、従業員負担分は「社会保険料預り金」（負債）で処理します。"
     },
     {
       id: "q-3-3-3",
@@ -328,7 +329,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       ],
       answer: 0,
       hint: "預かっていた負債を納付して消滅させます。",
-      explanation: "納付することで負債がなくなるため、借方に<strong>社会保険料預り金</strong>を記入して取り崩します。"
+      explanation: "納付することで負債がなくなるため、借方に「社会保険料預り金」を記入して取り崩します。"
     },
     {
       id: "q-3-3-4",
@@ -353,7 +354,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
               { account: "普通預金", amount: net }
             ]
           },
-          explanation: `差引支給額は ${fmt(gross)} − ${fmt(tax)} − ${fmt(social)} ＝ <strong>${fmt(net)}円</strong>。天引き分はそれぞれ預り金（負債）に計上します。`
+          explanation: `差引支給額は ${fmt(gross)} − ${fmt(tax)} − ${fmt(social)} ＝ 「${fmt(net)}円」。天引き分はそれぞれ預り金（負債）に計上します。`
         };
       }
     },
@@ -377,7 +378,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
             ],
             credit: [{ account: "普通預金", amount: total }]
           },
-          explanation: `従業員負担分は<strong>社会保険料預り金</strong>の減少、会社負担分は<strong>法定福利費</strong>の発生として借方に並べます。`
+          explanation: `従業員負担分は「社会保険料預り金」の減少、会社負担分は「法定福利費」の発生として借方に並べます。`
         };
       }
     },
@@ -397,7 +398,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
           hint: "給料総額から天引きする税金と社会保険料を引きます。",
           unit: "円",
           answer: net,
-          explanation: `${fmt(gross)} − ${fmt(tax)} − ${fmt(social)} ＝ <strong>${fmt(net)}円</strong>。会社負担分の社会保険料は手取り額には影響しません。`
+          explanation: `${fmt(gross)} − ${fmt(tax)} − ${fmt(social)} ＝ 「${fmt(net)}円」。会社負担分の社会保険料は手取り額には影響しません。`
         };
       }
     },
@@ -408,7 +409,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       lessonId: "3-4",
       level: 1,
       type: "choice",
-      prompt: "商品<strong>以外</strong>の備品を売却して代金を後で受け取ることになったとき、使う勘定科目はどれですか？",
+      prompt: "商品「以外」の備品を売却して代金を後で受け取ることになったとき、使う勘定科目はどれですか？",
       options: [
         "未収金",
         "売掛金",
@@ -417,7 +418,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       ],
       answer: 0,
       hint: "商品なら売掛金ですが、商品以外の場合は？",
-      explanation: "商品以外の売却による債権は<strong>未収金</strong>（資産）を使います。商品以外の購入による債務は<strong>未払金</strong>（負債）です。"
+      explanation: "商品以外の売却による債権は「未収金」（資産）を使います。商品以外の購入による債務は「未払金」（負債）です。"
     },
     {
       id: "q-3-4-2",
@@ -433,7 +434,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       ],
       answer: 0,
       hint: "金額や内訳がまだ確定していない支出を一時的に記録する資産科目です。",
-      explanation: "金額が未確定の概算渡しは<strong>仮払金</strong>（資産）で処理し、帰社後の精算時に旅費交通費へ振り替えます。"
+      explanation: "金額が未確定の概算渡しは「仮払金」（資産）で処理し、帰社後の精算時に旅費交通費へ振り替えます。"
     },
     {
       id: "q-3-4-3",
@@ -449,7 +450,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       ],
       answer: 0,
       hint: "内容が判明するまで一時的に預かる「仮の負債」です。",
-      explanation: "入金の内容や金額の理由が不明なときは<strong>仮受金</strong>（負債）で処理し、判明したら売掛金や前受金などに振り替えます。"
+      explanation: "入金の内容や金額の理由が不明なときは「仮受金」（負債）で処理し、判明したら売掛金や前受金などに振り替えます。"
     },
     {
       id: "q-3-4-4",
@@ -524,7 +525,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
             debit: [{ account: "立替金", amount: amount }],
             credit: [{ account: "現金", amount: amount }]
           },
-          explanation: `あとで先方から返してもらう権利なので、借方は発送費ではなく<strong>立替金</strong>（資産）で処理します。`
+          explanation: `あとで先方から返してもらう権利なので、借方は発送費ではなく「立替金」（資産）で処理します。`
         };
       }
     },
@@ -544,7 +545,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       ],
       answer: 0,
       hint: "商品仕入の手形ではなく、お金を借りたための手形です。",
-      explanation: "借入のために手形を振り出した場合は<strong>手形借入金</strong>（負債）を使います。貸し付けた側は<strong>手形貸付金</strong>（資産）です。"
+      explanation: "借入のために手形を振り出した場合は「手形借入金」（負債）を使います。貸し付けた側は「手形貸付金」（資産）です。"
     },
     {
       id: "q-3-5-2",
@@ -560,7 +561,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       ],
       answer: 0,
       hint: "年利率は「12か月分」の利率です。",
-      explanation: "月割計算は<strong>元本 × 年利率 × 月数 ÷ 12</strong>で求めます。"
+      explanation: "月割計算は「元本 × 年利率 × 月数 ÷ 12」で求めます。"
     },
     {
       id: "q-3-5-3",
@@ -576,7 +577,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       ],
       answer: 0,
       hint: "通常の1年の日数です。",
-      explanation: "日割計算は原則として<strong>1年＝365日</strong>として「元本 × 年利率 × 日数 ÷ 365」で計算します。"
+      explanation: "日割計算は原則として「1年＝365日」として「元本 × 年利率 × 日数 ÷ 365」で計算します。"
     },
     {
       id: "q-3-5-4",
@@ -603,7 +604,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
               { account: "受取利息", amount: interest }
             ]
           },
-          explanation: `受取利息は ${fmt(interest)}円。普通預金に元金＋利息の合計 <strong>${fmt(total)}円</strong> が入金されます。`
+          explanation: `受取利息は ${fmt(interest)}円。普通預金に元金＋利息の合計 「${fmt(total)}円」 が入金されます。`
         };
       }
     },
@@ -632,7 +633,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
             ],
             credit: [{ account: "当座預金", amount: total }]
           },
-          explanation: `支払利息は ${fmt(interest)}円。元金 ${fmt(scenario.principal)}円 とあわせて合計 <strong>${fmt(total)}円</strong> を当座預金から支払います。`
+          explanation: `支払利息は ${fmt(interest)}円。元金 ${fmt(scenario.principal)}円 とあわせて合計 「${fmt(total)}円」 を当座預金から支払います。`
         };
       }
     },
@@ -654,7 +655,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
           hint: `${scenario.days}÷365 を約分すると計算がラクになります（73×5＝365）。`,
           unit: "円",
           answer: interest,
-          explanation: `${fmt(scenario.principal)} × ${scenario.rate}% × ${scenario.days}/365 ＝ <strong>${fmt(interest)}円</strong>です。`
+          explanation: `${fmt(scenario.principal)} × ${scenario.rate}% × ${scenario.days}/365 ＝ 「${fmt(interest)}円」です。`
         };
       }
     },
@@ -674,7 +675,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       ],
       answer: 0,
       hint: "あとで売上で預かった消費税から差し引ける資産です。",
-      explanation: "税抜方式で支払った消費税は<strong>仮払消費税</strong>（資産）として仕入本体とは分けて記録します。"
+      explanation: "税抜方式で支払った消費税は「仮払消費税」（資産）として仕入本体とは分けて記録します。"
     },
     {
       id: "q-3-6-2",
@@ -690,7 +691,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       ],
       answer: 0,
       hint: "あとで税務署へ納めるために預かった負債です。",
-      explanation: "税抜方式で売上とともに受け取った消費税は<strong>仮受消費税</strong>（負債）として貸方に記録します。"
+      explanation: "税抜方式で売上とともに受け取った消費税は「仮受消費税」（負債）として貸方に記録します。"
     },
     {
       id: "q-3-6-3",
@@ -706,7 +707,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       ],
       answer: 0,
       hint: "預かった消費税の方が支払った消費税より多いので、税務署へ納付する義務が残ります。",
-      explanation: "仮受消費税 − 仮払消費税 ＝ <strong>未払消費税 180,000円</strong>（負債・貸方）を計上します。"
+      explanation: "仮受消費税 − 仮払消費税 ＝ 「未払消費税 180,000円」（負債・貸方）を計上します。"
     },
     {
       id: "q-3-6-4",
@@ -729,7 +730,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
             ],
             credit: [{ account: "買掛金", amount: total }]
           },
-          explanation: `消費税は ${fmt(net)} × 10% ＝ ${fmt(tax)}円。買掛金は税込合計の <strong>${fmt(total)}円</strong> です。`
+          explanation: `消費税は ${fmt(net)} × 10% ＝ ${fmt(tax)}円。買掛金は税込合計の 「${fmt(total)}円」 です。`
         };
       }
     },
@@ -782,7 +783,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
               { account: "未払消費税", amount: payable }
             ]
           },
-          explanation: `納付予定額＝${fmt(scenario.received)} − ${fmt(scenario.paid)} ＝ <strong>${fmt(payable)}円</strong>。貸方に<strong>未払消費税</strong>を計上します。`
+          explanation: `納付予定額＝${fmt(scenario.received)} − ${fmt(scenario.paid)} ＝ 「${fmt(payable)}円」。貸方に「未払消費税」を計上します。`
         };
       }
     },
@@ -802,7 +803,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       ],
       answer: 0,
       hint: "返済不要の会社設立・増資の元手（純資産）です。",
-      explanation: "株主からの払込額は純資産の<strong>資本金</strong>（貸方）に計上します。"
+      explanation: "株主からの払込額は純資産の「資本金」（貸方）に計上します。"
     },
     {
       id: "q-3-7-2",
@@ -818,7 +819,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       ],
       answer: 0,
       hint: "「1/4ルール」と「1/10ルール」の組み合わせです。",
-      explanation: "<strong>資本準備金＋利益準備金が資本金の1/4に達するまで、配当額の1/10</strong>を利益準備金として積み立てます。"
+      explanation: "「資本準備金＋利益準備金が資本金の1/4に達するまで、配当額の1/10」を利益準備金として積み立てます。"
     },
     {
       id: "q-3-7-3",
@@ -834,7 +835,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       ],
       answer: 0,
       hint: "決算で年税額が確定するまでの仮の支払いです。",
-      explanation: "中間納付時は<strong>仮払法人税等</strong>（資産）で処理し、決算時に「法人税等」へ振り替えて差額を「未払法人税等」とします。"
+      explanation: "中間納付時は「仮払法人税等」（資産）で処理し、決算時に「法人税等」へ振り替えて差額を「未払法人税等」とします。"
     },
     {
       id: "q-3-7-4",
@@ -857,7 +858,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
               { account: "利益準備金", amount: reserve }
             ]
           },
-          explanation: `利益準備金＝${fmt(dividend)}×1/10＝<strong>${fmt(reserve)}円</strong>。合計 <strong>${fmt(total)}円</strong> を繰越利益剰余金から減らします。`
+          explanation: `利益準備金＝${fmt(dividend)}×1/10＝「${fmt(reserve)}円」。合計 「${fmt(total)}円」 を繰越利益剰余金から減らします。`
         };
       }
     },
@@ -882,7 +883,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
               { account: "未払法人税等", amount: unpaid }
             ]
           },
-          explanation: `未払額＝${fmt(totalTax)} − ${fmt(interim)} ＝ <strong>${fmt(unpaid)}円</strong>。確定額を借方「法人税等」に計上します。`
+          explanation: `未払額＝${fmt(totalTax)} − ${fmt(interim)} ＝ 「${fmt(unpaid)}円」。確定額を借方「法人税等」に計上します。`
         };
       }
     },
@@ -907,7 +908,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
           hint: `①資本金の1/4（${fmt(limit)}円）までの残額 と ②配当額の1/10（${fmt(oneTenth)}円） の小さい方です。`,
           unit: "円",
           answer,
-          explanation: `上限額＝${fmt(limit)}円、現在の準備金合計＝${fmt(scenario.capRes + scenario.profRes)}円、残枠＝${fmt(remaining)}円。配当額の1/10＝${fmt(oneTenth)}円。いずれか小さい方なので <strong>${fmt(answer)}円</strong> です。`
+          explanation: `上限額＝${fmt(limit)}円、現在の準備金合計＝${fmt(scenario.capRes + scenario.profRes)}円、残枠＝${fmt(remaining)}円。配当額の1/10＝${fmt(oneTenth)}円。いずれか小さい方なので 「${fmt(answer)}円」 です。`
         };
       }
     }

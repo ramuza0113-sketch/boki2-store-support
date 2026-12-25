@@ -238,7 +238,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       prerequisiteLessons: ["1-1"],
       hasShuffle: true,
       generator: function (useShuffle) {
-        var sales = pick([600000, 800000, 1000000], useShuffle);
+        var sales = pick([800000, 950000, 1100000], useShuffle);
         var interestRec = pick([5000, 10000, 15000], useShuffle);
         var purchase = pick([350000, 420000, 500000], useShuffle);
         var salary = pick([150000, 180000, 200000], useShuffle);
@@ -511,11 +511,11 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       prerequisiteLessons: ["1-3"],
       hasShuffle: true,
       generator: function (useShuffle) {
-        var cash = pick([150000, 200000, 250000], useShuffle);
-        var equip = pick([100000, 150000, 200000], useShuffle);
-        var purchase = pick([200000, 300000, 350000], useShuffle);
+        var cash = pick([250000, 300000, 350000], useShuffle);
+        var equip = pick([150000, 200000, 250000], useShuffle);
+        var purchase = pick([250000, 300000, 350000], useShuffle);
         var ap = pick([80000, 100000, 120000], useShuffle);
-        var sales = pick([250000, 320000, 400000], useShuffle);
+        var sales = pick([250000, 300000, 360000], useShuffle);
         var drTotal = cash + equip + purchase;
         var capital = drTotal - (ap + sales);
         return {
@@ -645,7 +645,7 @@ window.BokiApp.questions = window.BokiApp.questions || [];
       prerequisiteLessons: ["1-4"],
       hasShuffle: true,
       generator: function (useShuffle) {
-        var assets = pick([1200000, 1500000, 1800000], useShuffle);
+        var assets = pick([1500000, 1800000, 2100000], useShuffle);
         var liab = pick([400000, 500000, 600000], useShuffle);
         var capital = pick([500000, 600000, 700000], useShuffle);
         var profit = assets - liab - capital;
