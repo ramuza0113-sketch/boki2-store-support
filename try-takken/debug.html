@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>宅建士マスター｜自動デバッグ・表示スキャナー</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; margin: 0; background: #1c1917; color: #fafaf9; line-height: 1.5; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 20px; }
+    h1 { font-size: 20px; margin: 0 0 6px; color: #fdba74; }
+    .sub { color: #d6d3d1; font-size: 13px; margin: 0 0 16px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    button { background: #9a3412; color: #fff; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 800; cursor: pointer; }
+    button.sec { background: #292524; border: 1px solid #57534e; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .card { background: #292524; border: 1px solid #44403c; border-radius: 12px; padding: 12px; }
+    .k { font-size: 11px; color: #a8a29e; }
+    .v { font-size: 22px; font-weight: 900; }
+    .ok { color: #4ade80; } .bad { color: #fb7185; } .warn { color: #fbbf24; }
+    pre { background: #0c0a09; border: 1px solid #44403c; border-radius: 12px; padding: 12px; overflow: auto; font-size: 12px; max-height: 280px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; background: #292524; border-radius: 12px; overflow: hidden; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #44403c; text-align: left; }
+    iframe { position: fixed; left: -9999px; top: 0; border: 0; background: #fff; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>⚖️ 宅建士マスター 自動デバッグ・表示スキャナー</h1>
+    <p class="sub">32単元160スライド・辞書・一問一答80問・演習192問シャッフル・模試3回（50/50/50）＋ 320/375/768px 崩れ検査</p>
+    <div class="bar">
+      <button id="run-audit-btn" type="button">▶ データ・法令監査を実行</button>
+      <button id="run-dom-btn" class="sec" type="button">📐 スマホ幅（320 / 375 / 768px）スキャン</button>
+      <button id="back-app-btn" class="sec" type="button">← アプリへ戻る</button>
+    </div>
+    <div class="cards" id="summary-cards"></div>
+    <pre id="log-out">準備完了。「データ・法令監査を実行」またはスキャンボタンを押してください。</pre>
+    <h2 style="font-size:15px;margin:18px 0 8px;">表示・横はみ出しスキャン結果</h2>
+    <table>
+      <thead><tr><th>幅</th><th>画面</th><th>横はみ出し</th><th>壊れ文字</th><th>判定</th></tr></thead>
+      <tbody id="dom-tbody"><tr><td colspan="5" style="color:#a8a29e;">未実行</td></tr></tbody>
+    </table>
+  </div>
+  <iframe id="probe-frame" title="DOMプローブ"></iframe>
+  <script src="js/glossary.js?v=1"></script>
+  <script src="js/lessons-f1-f2.js?v=1"></script>
+  <script src="js/lessons-f3-f4.js?v=1"></script>
+  <script src="js/questions-f1-f2.js?v=1"></script>
+  <script src="js/questions-f3-f4.js?v=1"></script>
+  <script src="js/mock-exam.js?v=1"></script>
+  <script src="js/store-billing.js?v=1"></script>
+  <script>
+    (function () {
+      const logEl = document.getElementById("log-out");
+      const cardsEl = document.getElementById("summary-cards");
+      const tbody = document.getElementById("dom-tbody");
+
+      function runAudit() {
+        const App = window.TakkenApp;
+        const errors = [], warnings = [];
+        const htmlRe = /<\/?[a-zA-Z][^>]*>|&[a-zA-Z]+;/;
+        const check = (w, v) => {
+          if (typeof v !== "string") return;
+          if (htmlRe.test(v)) errors.push(`[RAW_HTML] ${w}`);
+          if (/\bundefined\b|\bNaN\b|\[object Object\]|\$\{/.test(v)) errors.push(`[BAD_TOKEN] ${w}`);
+          for (const m of (v.match(/\[\[([^\]]+)\]\]/g) || [])) {
+            if (!App.glossary[m.slice(2, -2)]) errors.push(`[MISSING_TERM] ${w}: ${m}`);
+          }
+        };
+        const slides = App.lessons.reduce((s, l) => s + l.slides.length, 0);
+        const cards = App.flashDecks.reduce((s, d) => s + d.cards.length, 0);
+        App.lessons.forEach((l) => l.slides.forEach((sl, i) => { check(`${l.id} s${i+1}`, sl.body); check(`${l.id} k${i+1}`, sl.keyPoint); }));
+        let trials = 0;
+        App.questions.forEach((q) => {
+          const runs = typeof q.generator === "function" ? 21 : 1;
+          for (let r = 0; r < runs; r++) {
+            trials++;
+            const inst = typeof q.generator === "function" ? Object.assign({}, q, q.generator(r > 0)) : q;
+            check(`${q.id} q`, inst.question); check(`${q.id} e`, inst.explanation);
+            if (inst.type === "choice") {
+              if (!Array.isArray(inst.options) || inst.options.length !== 4 || new Set(inst.options).size !== 4) errors.push(`[CHOICE_4] ${q.id}`);
+              if (!Number.isInteger(inst.answerIndex) || inst.answerIndex < 0 || inst.answerIndex > 3) errors.push(`[ANS_IDX] ${q.id}`);
+            }
+          }
+        });
+        const mockTotals = App.mockExams.map((ex) => {
+          let total = 0;
+          ex.sections.forEach((s) => s.items.forEach((it) => { total += it.points; }));
+          if (total !== ex.totalPoints) errors.push(`[MOCK_TOTAL] ${ex.id}: ${total}`);
+          return total;
+        });
+        cardsEl.innerHTML = [
+          ["エラー", errors.length, errors.length ? "bad" : "ok"],
+          ["警告", warnings.length, warnings.length ? "warn" : "ok"],
+          ["単元/スライド", `${App.lessons.length}/${slides}`, "ok"],
+          ["辞書/一問一答", `${Object.keys(App.glossary).length}/${cards}`, "ok"],
+          ["問題数（耐久）", `${App.questions.length} (${trials})`, "ok"],
+          ["模試 配点", mockTotals.join("/"), errors.some((e) => e.includes("MOCK_TOTAL")) ? "bad" : "ok"]
+        ].map(([k, v, c]) => `<div class="card"><div class="k">${k}</div><div class="v ${c}">${v}</div></div>`).join("");
+        logEl.textContent = errors.length ? errors.join("\n") : `ALL CHECKS PASSED ✓ (${App.questions.length}問 / ${trials}試行 / 模試 ${mockTotals.join("/")})`;
+      }
+
+      async function runDomScan() {
+        const frame = document.getElementById("probe-frame");
+        const widths = [320, 375, 768];
+        const views = ["home", "learn", "flash", "practice", "mock"];
+        let jsErrors = 0, pass = 0, rows = [];
+        for (const w of widths) {
+          frame.style.width = `${w}px`;
+          frame.style.height = "812px";
+          await new Promise((res) => { frame.onload = res; frame.src = "index.html?probe=" + w + "&t=" + Date.now(); });
+          const fw = frame.contentWindow, fd = frame.contentDocument;
+          fw.addEventListener("error", () => { jsErrors++; });
+          try { const wm = fd.getElementById("welcome-modal"); if (wm) wm.hidden = true; } catch {}
+          for (const v of views) {
+            fd.querySelector(`[data-view="${v}"]`)?.click();
+            await new Promise((r) => setTimeout(r, 90));
+            const ov = Math.max(0, Math.round(fd.documentElement.scrollWidth - w));
+            const txt = fd.body.innerText || "";
+            const bad = (txt.match(/undefined|NaN|\[object Object\]|\$\{/g) || []).length;
+            const ok = ov === 0 && bad === 0;
+            if (ok) pass++;
+            rows.push(`<tr><td>${w}px</td><td>${v}</td><td>${ov}px</td><td>${bad}</td><td class="${ok ? "ok" : "bad"}">${ok ? "PASS" : "FAIL"}</td></tr>`);
+          }
+        }
+        tbody.innerHTML = rows.join("");
+        logEl.textContent += `\nDOMスキャン: ${pass}/${widths.length * views.length} PASS | JSエラー: ${jsErrors}件`;
+      }
+
+      document.getElementById("run-audit-btn").addEventListener("click", runAudit);
+      document.getElementById("run-dom-btn").addEventListener("click", runDomScan);
+      document.getElementById("back-app-btn").addEventListener("click", () => { location.href = "index.html"; });
+      runAudit();
+      setTimeout(runDomScan, 200);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#9a3412" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="宅建士マスター" />
+  <title>宅建士マスター｜50点ターゲット・関係図メモ・一問一答</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-1024.png" />
+  <link rel="stylesheet" href="css/styles.css?v=1" />
+</head>
+<body class="tk-body">
+  <div class="bp-shell">
+    <!-- 建築ブルー・プリント風トップバー（テラコッタ朱×深杉グリーン） -->
+    <header class="bp-topbar">
+      <div class="topbar-left">
+        <button class="bp-brand-btn" data-view="home" type="button" aria-label="ホームへ戻る">
+          <span class="bp-brand-badge">宅建</span>
+          <span class="bp-brand-meta">
+            <span class="bp-brand-name">宅建士マスター</span>
+            <span class="bp-plan-chip" id="header-plan-pill">無料体験中</span>
+          </span>
+        </button>
+      </div>
+
+      <nav class="bp-nav" aria-label="メインナビゲーション">
+        <button class="bp-nav-item active" data-view="home" type="button">🏛️ 50点盤</button>
+        <button class="bp-nav-item" data-view="learn" type="button">📑 32単元図解 <span class="nav-count" id="nav-learn-meta">0/32</span></button>
+        <button class="bp-nav-item bp-judge" data-view="flash" type="button">⚖️ 一問一答</button>
+        <button class="bp-nav-item" data-view="practice" type="button">💼 演習・復習 <span class="nav-badge" id="nav-review-badge" hidden>0</span></button>
+        <button class="bp-nav-item" data-view="mock" type="button">⏱️ 模試</button>
+      </nav>
+
+      <div class="topbar-tools">
+        <button class="tool-btn" id="toggle-draw-btn" type="button" title="関係図スタンプ付き・方眼手書きメモ">
+          <span aria-hidden="true">✏️</span><span class="tool-label">メモ</span>
+        </button>
+        <button class="tool-btn" id="toggle-cheat-btn" type="button" title="35条/37条・数字比較早見表">
+          <span aria-hidden="true">📌</span><span class="tool-label">早見表</span>
+        </button>
+        <button class="tool-btn" id="toggle-calc-btn" type="button" title="宅建報酬電卓（×1.1税込対応）">
+          <span aria-hidden="true">🧮</span><span class="tool-label">電卓</span>
+        </button>
+        <button class="tool-btn icon-only" id="toggle-theme-btn" type="button" title="テーマ切替" aria-label="ライト/ダークテーマ切替">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+        </button>
+        <button class="tool-btn icon-only" id="topbar-data-modal-btn" type="button" title="設定・購入管理" aria-label="設定・購入管理">
+          <span aria-hidden="true">⚙️</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="bp-main" id="main-content" tabindex="-1"></main>
+  </div>
+
+  <!-- モバイルボトムナビ -->
+  <nav class="bp-bottom-nav" aria-label="モバイルナビゲーション">
+    <button class="bottom-nav-item active" data-view="home" type="button">
+      <span aria-hidden="true">🏛️</span><span>50点盤</span>
+    </button>
+    <button class="bottom-nav-item" data-view="learn" type="button">
+      <span aria-hidden="true">📑</span><span>図解</span>
+    </button>
+    <button class="bottom-nav-item bottom-judge" data-view="flash" type="button">
+      <span aria-hidden="true">⚖️</span><span>一問一答</span>
+    </button>
+    <button class="bottom-nav-item" data-view="practice" type="button">
+      <span aria-hidden="true">💼</span><span>演習</span>
+      <span class="bottom-badge" id="bottom-review-badge" hidden>0</span>
+    </button>
+    <button class="bottom-nav-item" data-view="mock" type="button">
+      <span aria-hidden="true">⏱️</span><span>模試</span>
+    </button>
+  </nav>
+
+  <!-- 関係図スタンプ付き・統合計算メモ（handwriting.js完全一致ID） -->
+  <section class="scratchpad-panel" id="scratchpad-panel" hidden aria-label="関係図メモ">
+    <div class="scratchpad-toolbar">
+      <div class="sp-tabs" role="tablist" aria-label="メモ切替">
+        <button type="button" class="sp-tab active" id="sp-tab-draw" role="tab" aria-selected="true">✏️ 手書き・図</button>
+        <button type="button" class="sp-tab" id="sp-tab-text" role="tab" aria-selected="false">⌨️ テキスト</button>
+      </div>
+      <div class="sp-actions">
+        <button type="button" class="sp-btn" id="sp-size-btn" title="用紙の広さを切り替え">⤢ 広く</button>
+        <button type="button" class="sp-btn sp-close" id="draw-close-btn" title="メモを閉じる">✕ 閉じる</button>
+      </div>
+    </div>
+    <div class="sp-pane" id="sp-pane-draw">
+      <div class="sp-draw-tools" id="draw-toolbar" role="toolbar" aria-label="手書き・スタンプツール">
+        <button type="button" class="sp-color active" data-draw-color="#1c1917" style="background:#1c1917;" aria-label="黒ペン"></button>
+        <button type="button" class="sp-color" data-draw-color="#9a3412" style="background:#9a3412;" aria-label="朱ペン"></button>
+        <button type="button" class="sp-color" data-draw-color="#14532d" style="background:#14532d;" aria-label="深緑ペン"></button>
+        <button type="button" class="sp-btn stamp" id="stamp-abc-btn">＋A→B→C図</button>
+        <button type="button" class="sp-btn stamp" id="stamp-lease-btn">＋貸主・抵当図</button>
+        <button type="button" class="sp-btn stamp" id="stamp-fee-btn">＋報酬速算枠</button>
+        <button type="button" class="sp-btn" id="draw-eraser-btn">🧽 消す</button>
+        <button type="button" class="sp-btn" id="draw-undo-btn" disabled>↩ 戻す</button>
+        <button type="button" class="sp-btn danger" id="draw-clear-btn">🗑 全消去</button>
+      </div>
+      <div class="sp-canvas-wrap" id="sp-canvas-wrap">
+        <canvas id="handwriting-canvas"></canvas>
+        <div class="sp-watermark" id="sp-watermark">上の「＋A→B→C図」等で関係図を出して、指やApple Pencilで書き込めます</div>
+      </div>
+    </div>
+    <div class="sp-pane" id="sp-pane-text" hidden>
+      <div class="sp-draw-tools">
+        <button type="button" class="sp-btn" data-memo-tpl="abc">＋A→B→C関係</button>
+        <button type="button" class="sp-btn" data-memo-tpl="fee">＋報酬計算(×1.1)</button>
+        <button type="button" class="sp-btn" data-memo-tpl="area">＋開発/国土面積</button>
+        <button type="button" class="sp-btn" data-memo-tpl="doc">＋35条vs37条</button>
+        <button type="button" class="sp-btn danger" id="clear-memo-btn">消去</button>
+      </div>
+      <label class="sr-only" for="memo-textarea">下書きメモ入力欄</label>
+      <textarea id="memo-textarea" class="sp-text-area" placeholder="登場人物の整理・報酬限度額計算・面積基準のメモ（自動保存）…"></textarea>
+    </div>
+  </section>
+
+  <!-- 35条/37条・数字比較早見表ドロワー -->
+  <aside class="side-drawer" id="cheat-drawer" hidden aria-label="35条・37条・数字比較早見表">
+    <div class="drawer-head">
+      <strong>📌 35条/37条・数字比較早見表</strong>
+      <button type="button" class="btn-icon" id="close-cheat-btn" aria-label="閉じる">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="cheat-card">
+        <h4>① 35条（重説） vs 37条（契約書）</h4>
+        <table class="mini-tbl">
+          <tr><th>時期</th><td>契約前 ／ 契約後遅滞なく</td></tr>
+          <tr><th>説明</th><td>35条：必要 ／ 37条：不要</td></tr>
+          <tr><th>宅建士証</th><td>35条：提示義務 ／ 37条：不要</td></tr>
+          <tr><th>記名押印</th><td>両方とも<strong>記名のみ（押印不要）</strong></td></tr>
+          <tr><th>電子交付</th><td>承諾があれば両方<strong>電磁的方法OK</strong></td></tr>
+        </table>
+      </div>
+      <div class="cheat-card">
+        <h4>② 報酬限度額（令和6年7月改正）</h4>
+        <table class="mini-tbl">
+          <tr><th>通常400万超</th><td>税抜価額 × 3% ＋ 6万円（×1.1）</td></tr>
+          <tr><th>空家800万以下</th><td>事前承諾で双方各 <strong>税込33万円</strong></td></tr>
+          <tr><th>長期空家貸借</th><td>貸主から最大 <strong>2.2カ月分</strong></td></tr>
+          <tr><th>保証金/分担金</th><td>1,000万/500万 ｜ 60万/30万</td></tr>
+        </table>
+      </div>
+      <div class="cheat-card">
+        <h4>③ 開発許可 vs 国土法事後届出</h4>
+        <table class="mini-tbl">
+          <tr><th>市街化区域</th><td>開発 <strong>1,000㎡</strong> ／ 国土 <strong>2,000㎡</strong></td></tr>
+          <tr><th>非線引/準都計</th><td>開発 <strong>3,000㎡</strong> ／ 国土 <strong>5,000㎡</strong></td></tr>
+          <tr><th>区域外</th><td>開発 <strong>10,000㎡</strong> ／ 国土 <strong>10,000㎡</strong></td></tr>
+          <tr><th>調整区域</th><td>開発は原則面積問わず必要</td></tr>
+        </table>
+      </div>
+      <div class="cheat-card">
+        <h4>④ 借地借家・区分所有・最新改正</h4>
+        <table class="mini-tbl">
+          <tr><th>普通借地権</th><td>30年 → 20年 → 10年</td></tr>
+          <tr><th>事業用定借</th><td>10〜50年未満・<strong>公正証書</strong></td></tr>
+          <tr><th>区分所有法</th><td>重大変更 3/4 ／ 建替え 4/5</td></tr>
+          <tr><th>相続登記義務</th><td>知った日から<strong>3年以内</strong>（過料10万）</td></tr>
+          <tr><th>盛土規制法</th><td>宅造等規制区域・特定盛土等規制区域</td></tr>
+        </table>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 宅建報酬電卓（×1.1税込ボタン付き） -->
+  <aside class="calc-panel" id="calc-panel" hidden aria-label="宅建報酬電卓">
+    <div class="calc-head">
+      <strong>🧮 宅建報酬電卓</strong>
+      <button type="button" class="btn-icon" id="close-calc-btn" aria-label="閉じる">✕</button>
+    </div>
+    <div class="calc-expr" id="calc-expr">&nbsp;</div>
+    <div class="calc-display" id="calc-display">0</div>
+    <div class="calc-grid">
+      <button type="button" class="ck op" data-ck="C">C</button>
+      <button type="button" class="ck op" data-ck="BS">⌫</button>
+      <button type="button" class="ck tax" data-ck="TAX">×1.1</button>
+      <button type="button" class="ck op" data-ck="/">÷</button>
+      <button type="button" class="ck" data-ck="7">7</button>
+      <button type="button" class="ck" data-ck="8">8</button>
+      <button type="button" class="ck" data-ck="9">9</button>
+      <button type="button" class="ck op" data-ck="*">×</button>
+      <button type="button" class="ck" data-ck="4">4</button>
+      <button type="button" class="ck" data-ck="5">5</button>
+      <button type="button" class="ck" data-ck="6">6</button>
+      <button type="button" class="ck op" data-ck="-">−</button>
+      <button type="button" class="ck" data-ck="1">1</button>
+      <button type="button" class="ck" data-ck="2">2</button>
+      <button type="button" class="ck" data-ck="3">3</button>
+      <button type="button" class="ck op" data-ck="+">＋</button>
+      <button type="button" class="ck" data-ck="0">0</button>
+      <button type="button" class="ck" data-ck="00">00</button>
+      <button type="button" class="ck" data-ck=".">.</button>
+      <button type="button" class="ck eq" data-ck="=">＝</button>
+    </div>
+    <button type="button" class="btn btn-primary btn-full calc-paste" id="calc-paste-btn">📋 計算結果を解答欄へ転記</button>
+  </aside>
+
+  <!-- 用語ポップオーバー -->
+  <div class="modal-backdrop" id="glossary-modal" hidden>
+    <div class="modal-card compact">
+      <div class="modal-head">
+        <strong id="glossary-term">用語</strong>
+        <button type="button" class="btn-icon" id="close-glossary-btn" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body" id="glossary-def"></div>
+    </div>
+  </div>
+
+  <!-- 設定・購入管理モーダル -->
+  <div class="modal-backdrop" id="data-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong>⚙️ 設定・購入管理</strong>
+        <button type="button" class="btn-icon" id="close-data-modal-btn" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body stack">
+        <div class="plan-box" id="settings-plan-box"></div>
+        <button type="button" class="btn btn-primary btn-full" id="settings-restore-btn">🔄 購入を復元する</button>
+        <button type="button" class="btn btn-outline btn-full" id="open-tutorial-btn">💡 アプリの使い方をもう一度見る</button>
+        <button type="button" class="btn btn-outline btn-full" id="export-data-btn">💾 学習バックアップをJSONで書き出す</button>
+        <label class="btn btn-outline btn-full file-label">📂 バックアップを読み込む<input type="file" id="import-data-input" accept="application/json" hidden /></label>
+        <button type="button" class="btn btn-danger btn-full" id="reset-data-btn">🗑 学習データをリセット</button>
+        <div class="legal-links">
+          <button type="button" class="link-btn" data-open-legal="privacy">プライバシーポリシー</button>
+          <button type="button" class="link-btn" data-open-legal="terms">利用規約</button>
+          <button type="button" class="link-btn" data-open-legal="support">サポート</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- フル版購入（ペイウォール）モーダル -->
+  <div class="modal-backdrop" id="paywall-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong>👑 宅建士マスター フル版</strong>
+        <button type="button" class="btn-icon" id="close-paywall-btn" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body stack">
+        <p class="pw-lead">月額サブスクなしの<strong>買い切り <span id="paywall-price">¥1,000</span></strong> で、合格まで追加課金なしで使えます。</p>
+        <ul class="pw-list">
+          <li>✅ 全4分野・32単元（160枚の図解スライド）</li>
+          <li>✅ 演習192問（数字シャッフル再出題対応）</li>
+          <li>✅ 分野別特訓道場5種 ＋ 模試3回（本試験50問フル模試含む）</li>
+          <li>✅ 関係図スタンプ付き方眼メモ・早見表・×1.1電卓</li>
+        </ul>
+        <button type="button" class="btn btn-cedar btn-full" id="paywall-buy-btn">フル版を解放（買い切り ¥1,000）</button>
+        <button type="button" class="btn btn-outline btn-full" id="paywall-restore-btn">購入を復元する</button>
+        <div class="legal-links">
+          <button type="button" class="link-btn" data-open-legal="privacy">プライバシーポリシー</button>
+          <button type="button" class="link-btn" data-open-legal="terms">利用規約</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 法務モーダル -->
+  <div class="modal-backdrop" id="legal-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong id="legal-title">ご案内</strong>
+        <button type="button" class="btn-icon" id="close-legal-btn" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body" id="legal-body"></div>
+    </div>
+  </div>
+
+  <!-- 初回チュートリアル -->
+  <div class="modal-backdrop" id="welcome-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong id="tuto-title">ようこそ！宅建士マスターへ</strong>
+        <button type="button" class="btn-icon" id="close-welcome-btn" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body stack">
+        <p id="tuto-body"></p>
+        <div class="tuto-dots" id="tuto-dots"></div>
+        <div class="tuto-btns">
+          <button type="button" class="btn btn-outline" id="tuto-skip-btn">スキップ</button>
+          <button type="button" class="btn btn-primary" id="tuto-next-btn">次へ →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/glossary.js?v=1"></script>
+  <script src="js/lessons-f1-f2.js?v=1"></script>
+  <script src="js/lessons-f3-f4.js?v=1"></script>
+  <script src="js/questions-f1-f2.js?v=1"></script>
+  <script src="js/questions-f3-f4.js?v=1"></script>
+  <script src="js/mock-exam.js?v=1"></script>
+  <script src="js/store-billing.js?v=1"></script>
+  <script src="js/handwriting.js?v=1"></script>
+  <script src="js/app.js?v=1"></script>
+</body>
+</html>
