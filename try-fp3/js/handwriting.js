@@ -201,7 +201,7 @@
       toggleBtn.classList.toggle("draw-active-topbtn", isOpen);
       toggleBtn.innerHTML = isOpen
         ? '<span aria-hidden="true">✕</span><span class="tool-label-force">閉じる</span>'
-        : '<span aria-hidden="true">✏️</span><span class="tool-label">計算メモ</span>';
+        : '<span aria-hidden="true">✏️</span><span class="tool-label">メモ</span>';
       toggleBtn.title = isOpen ? "計算メモを閉じる" : "計算メモ（手書き方眼ノート＆テキスト）";
     }
 

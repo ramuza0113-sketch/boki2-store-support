@@ -11,7 +11,7 @@
   <title>FP3級マスター｜6分野レーダー・◯✕フラッシュ・CBT模試</title>
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icons/icon-1024.png" />
-  <link rel="stylesheet" href="css/styles.css?v=1" />
+  <link rel="stylesheet" href="css/styles.css?v=2" />
 </head>
 <body class="fp3-body">
   <div class="fp-shell">
@@ -86,28 +86,41 @@
   <!-- 統合計算メモ（方眼手書き ＆ キーボードテキスト） -->
   <section class="scratchpad-panel" id="scratchpad-panel" hidden aria-label="計算メモ">
     <div class="scratchpad-toolbar">
-      <div class="sp-tabs">
-        <button type="button" class="sp-tab active" data-sp-mode="draw">✏️ 手書き</button>
-        <button type="button" class="sp-tab" data-sp-mode="text">⌨️ テキスト</button>
+      <div class="sp-tabs" role="tablist" aria-label="メモ切替">
+        <button type="button" class="sp-tab active" id="sp-tab-draw" role="tab" aria-selected="true">✏️ 手書き</button>
+        <button type="button" class="sp-tab" id="sp-tab-text" role="tab" aria-selected="false">⌨️ テキスト</button>
       </div>
       <div class="sp-actions">
-        <button type="button" class="sp-btn" id="sp-expand-btn" title="広げる/半分">↕ 広く</button>
-        <button type="button" class="sp-btn sp-close" id="sp-close-btn">✕ 閉じる</button>
+        <button type="button" class="sp-btn" id="sp-size-btn" title="用紙の広さを切り替え">⤢ 広く</button>
+        <button type="button" class="sp-btn sp-close" id="draw-close-btn" title="計算メモを閉じる">✕ 閉じる</button>
       </div>
     </div>
-    <div class="sp-draw-tools" id="sp-draw-tools">
-      <button type="button" class="sp-color active" data-pen-color="#0f172a" style="background:#0f172a;" aria-label="黒ペン"></button>
-      <button type="button" class="sp-color" data-pen-color="#4f46e5" style="background:#4f46e5;" aria-label="インディゴペン"></button>
-      <button type="button" class="sp-color" data-pen-color="#e11d48" style="background:#e11d48;" aria-label="コーラルペン"></button>
-      <button type="button" class="sp-btn" id="sp-eraser-btn">🧽 消しゴム</button>
-      <button type="button" class="sp-btn" id="sp-undo-btn">↩ 戻す</button>
-      <button type="button" class="sp-btn danger" id="sp-clear-btn">🗑 全消去</button>
+
+    <div class="sp-pane" id="sp-pane-draw">
+      <div class="sp-draw-tools" id="draw-toolbar" role="toolbar" aria-label="手書きツール">
+        <button type="button" class="sp-color active" data-draw-color="#111827" style="background:#111827;" aria-label="黒ペン"></button>
+        <button type="button" class="sp-color" data-draw-color="#4f46e5" style="background:#4f46e5;" aria-label="インディゴペン"></button>
+        <button type="button" class="sp-color" data-draw-color="#e11d48" style="background:#e11d48;" aria-label="コーラルペン"></button>
+        <button type="button" class="sp-btn" id="draw-eraser-btn">🧽 消しゴム</button>
+        <button type="button" class="sp-btn" id="draw-undo-btn" disabled>↩ 戻す</button>
+        <button type="button" class="sp-btn danger" id="draw-clear-btn">🗑 全消去</button>
+      </div>
+      <div class="sp-canvas-wrap" id="sp-canvas-wrap">
+        <canvas id="handwriting-canvas"></canvas>
+        <div class="sp-watermark" id="sp-watermark">問題を見ながら計算できます（指 / Apple Pencil 対応）</div>
+      </div>
     </div>
-    <div class="sp-canvas-wrap" id="sp-canvas-wrap">
-      <canvas id="handwriting-canvas"></canvas>
-      <div class="sp-watermark" id="sp-watermark">問題を見ながら計算できます（指 / Apple Pencil 対応）</div>
+
+    <div class="sp-pane" id="sp-pane-text" hidden>
+      <div class="sp-draw-tools">
+        <button type="button" class="sp-btn" data-memo-tpl="coeff">＋係数メモ</button>
+        <button type="button" class="sp-btn" data-memo-tpl="inherit">＋相続分メモ</button>
+        <button type="button" class="sp-btn" data-memo-tpl="tax">＋税・控除メモ</button>
+        <button type="button" class="sp-btn danger" id="clear-memo-btn">消去</button>
+      </div>
+      <label class="sr-only" for="memo-textarea">下書きメモ入力欄</label>
+      <textarea id="memo-textarea" class="sp-text-area" placeholder="係数計算・相続分・控除額のメモを自由に入力（自動保存）…"></textarea>
     </div>
-    <textarea id="sp-text-area" class="sp-text-area" placeholder="係数計算・相続分・控除額のメモを自由に入力…" hidden></textarea>
   </section>
 
   <!-- 6つの係数＆頻出控除 早見表ドロワー -->
@@ -326,14 +339,14 @@
 
   <div class="toast-container" id="toast-container" aria-live="polite"></div>
 
-  <script defer src="js/glossary.js?v=1"></script>
-  <script defer src="js/lessons-f1-f3.js?v=1"></script>
-  <script defer src="js/lessons-f4-f6.js?v=1"></script>
-  <script defer src="js/questions-f1-f3.js?v=1"></script>
-  <script defer src="js/questions-f4-f6.js?v=1"></script>
-  <script defer src="js/mock-exam.js?v=1"></script>
-  <script defer src="js/store-billing.js?v=1"></script>
-  <script defer src="js/handwriting.js?v=1"></script>
-  <script defer src="js/app.js?v=1"></script>
+  <script defer src="js/glossary.js?v=2"></script>
+  <script defer src="js/lessons-f1-f3.js?v=2"></script>
+  <script defer src="js/lessons-f4-f6.js?v=2"></script>
+  <script defer src="js/questions-f1-f3.js?v=2"></script>
+  <script defer src="js/questions-f4-f6.js?v=2"></script>
+  <script defer src="js/mock-exam.js?v=2"></script>
+  <script defer src="js/store-billing.js?v=2"></script>
+  <script defer src="js/handwriting.js?v=2"></script>
+  <script defer src="js/app.js?v=2"></script>
 </body>
 </html>

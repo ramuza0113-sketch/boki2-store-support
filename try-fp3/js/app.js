@@ -20,6 +20,7 @@
     completedLessons: {},
     progress: {}, // qId -> { status: "review0"|"review1"|"mastered", attempts, correct, lastSeen }
     mockHistory: [],
+    memo: "",
     studyDays: {},
     examDate: "",
     celebrated: {}
@@ -482,7 +483,7 @@
             else if (ans.choiceIndex === i) cls += " wrong";
           } else if (ans.choiceIndex === i) cls += " selected";
           return `<button type="button" class="${cls}" data-choice="${i}" ${sub ? "disabled" : ""}>
-            <span class="choice-key">${i + 1}</span><span>${esc(opt)}</span></button>`;
+            <span class="choice-key">${i + 1}</span><span>${esc(String(opt).replace(/\[\[([^\]]+)\]\]/g, "$1"))}</span></button>`;
         }).join("") + `</div>`;
       } else if (q.type === "number") {
         inputHtml = `<div class="number-fields-grid">` + (q.fields || []).map((f, i) => `
@@ -649,7 +650,7 @@
           });
         }
       });
-      sectionScores.push({ label: sec.tabLabel, score: sScore, max: sMax });
+      sectionScores.push({ label: sec.tabLabel || sec.label || sec.title, score: sScore, max: sMax });
       totalScore += sScore;
     });
     const passed = totalScore >= ex.passingScore;
@@ -732,7 +733,7 @@
         </div>
         <button type="button" class="btn btn-success btn-sm" id="mock-submit-btn">採点して提出</button>
       </div>
-      <div class="exam-tabs">${ex.sections.map((s, i) => `<button type="button" class="exam-tab ${i === mockSession.activeTab ? "active" : ""}" data-mock-tab="${i}">${esc(s.tabLabel)}</button>`).join("")}</div>
+      <div class="exam-tabs">${ex.sections.map((s, i) => `<button type="button" class="exam-tab ${i === mockSession.activeTab ? "active" : ""}" data-mock-tab="${i}">${esc(s.tabLabel || s.label || s.title)}</button>`).join("")}</div>
       <div class="card">
         <h2 style="margin:0 0 4px;font-size:16px;">${esc(sec.title)}</h2>
         <p class="muted-small" style="margin:0 0 8px;">${esc(sec.intro || "")}</p>
@@ -886,6 +887,9 @@
       state.examDate = t.value;
       saveState();
       render();
+    } else if (t.id === "memo-textarea") {
+      state.memo = t.value;
+      saveState();
     } else if (t.matches(".quiz-num-input") && quizSession) {
       const idx = Number(t.dataset.numIdx);
       quizSession.answers[quizSession.idx] = quizSession.answers[quizSession.idx] || {};
@@ -1060,15 +1064,33 @@
     const tTab = e.target.closest(".tuto-tab");
     if (tTab) { tutoStep = Number(tTab.dataset.tutoStep); renderTutorialSlide(); return; }
 
+    const memoTplBtn = e.target.closest("[data-memo-tpl]");
+    if (memoTplBtn) {
+      const tpls = {
+        coeff: "\n【係数メモ】\n・今→将来：終価 ／ 将来→今：現価\n・毎年→将来：年金終価 ／ 将来→毎年：減債基金\n・今→毎年：資本回収 ／ 毎年→今：年金現価\n",
+        inherit: "\n【相続メモ】\n・基礎控除＝3,000万＋600万×法定相続人\n・死亡保険/退職金非課税＝各500万×人数\n",
+        tax: "\n【税・控除メモ】\n・給与所得控除：最低65万\n・基礎控除（本則）：58万\n・特定親族特別控除：最高63万\n"
+      };
+      const ta = $("#memo-textarea");
+      if (ta) {
+        ta.value = (ta.value || "") + (tpls[memoTplBtn.dataset.memoTpl] || "");
+        state.memo = ta.value;
+        saveState();
+        ta.focus();
+      }
+      return;
+    }
+
     const actionBtn = e.target.closest("button[id]");
     switch (actionBtn ? actionBtn.id : e.target.id) {
       case "toggle-draw-btn":
         if (window.FPHandwriting) window.FPHandwriting.toggle("draw");
         break;
-      case "sp-close-btn":
-        if (window.FPHandwriting) window.FPHandwriting.close();
-        else $("#scratchpad-panel").hidden = true;
+      case "clear-memo-btn": {
+        const ta = $("#memo-textarea");
+        if (ta) { ta.value = ""; state.memo = ""; saveState(); }
         break;
+      }
       case "toggle-cheat-btn": {
         const d = $("#cheat-drawer"); d.hidden = !d.hidden;
         if (!d.hidden) $("#calc-panel").hidden = true;
@@ -1208,7 +1230,10 @@
   });
 
   // Initialize
+  const memoInit = $("#memo-textarea");
+  if (memoInit) memoInit.value = state.memo || "";
   Store.onChange(() => render());
+  if (typeof Store.init === "function") Store.init();
   render();
   if (!state.welcomeSeen) {
     renderTutorialSlide();
