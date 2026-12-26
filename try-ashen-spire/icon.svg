@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="ASHEN SPIRE">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#2a1932" />
+      <stop offset="60%" stop-color="#120d17" />
+      <stop offset="100%" stop-color="#08060a" />
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f3dc8a" />
+      <stop offset="50%" stop-color="#d4af37" />
+      <stop offset="100%" stop-color="#8b6b1d" />
+    </linearGradient>
+    <radialGradient id="ember" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff8a75" />
+      <stop offset="50%" stop-color="#d62839" />
+      <stop offset="100%" stop-color="#5e0d18" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)" />
+  <rect x="24" y="24" width="464" height="464" rx="76" fill="none" stroke="url(#gold)" stroke-width="6" opacity="0.85" />
+  <polygon points="256,56 412,256 256,456 100,256" fill="none" stroke="url(#gold)" stroke-width="8" />
+  <polygon points="256,88 378,256 256,424 134,256" fill="#17111e" stroke="url(#gold)" stroke-width="2.5" opacity="0.8" />
+  <path d="M256 112 L292 224 L318 356 L278 390 L256 348 L234 390 L194 356 L220 224 Z" fill="url(#gold)" />
+  <path d="M256 138 L278 230 L294 336 L256 308 L218 336 L234 230 Z" fill="#140f19" />
+  <circle cx="256" cy="252" r="54" fill="url(#ember)" />
+  <polygon points="256,216 280,252 256,288 232,252" fill="#f8edeb" stroke="#d62839" stroke-width="4" />
+</svg>

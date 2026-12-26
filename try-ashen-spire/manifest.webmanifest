@@ -1,0 +1,18 @@
+{
+  "name": "ASHEN SPIRE — 灰燼の尖塔",
+  "short_name": "ASHEN SPIRE",
+  "description": "ダークファンタジー×デッキ構築×ハクスラ×悪魔合体のローグライクRPG",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c0a0e",
+  "theme_color": "#0c0a0e",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
