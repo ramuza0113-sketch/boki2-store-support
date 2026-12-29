@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLUX - サイバー回路パズル｜公式サイト・プレスキット</title>
+  <meta name="apple-itunes-app" content="app-id=6852364137" />
+  <meta name="description" content="光るネオン回路をスワイプでつなぎ、全マスを100%埋め尽くす爽快サイバーパズル『FLUX』。20ステージ・日替わりDAILY・60秒TIME RUSH・STAGE MAKER・世界ランキング・9言語対応。" />
+  <link rel="canonical" href="https://ramuza0113-sketch.github.io/boki2-store-support/flux/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="FLUX - サイバー回路パズル / Cyber Circuit Puzzle" />
+  <meta property="og:description" content="光るネオン回路をつないで全マスを100%埋め尽くせ！App Storeで無料配信中。ブラウザ体験版もインストール不要で遊べます。" />
+  <meta property="og:url" content="https://ramuza0113-sketch.github.io/boki2-store-support/flux/" />
+  <meta property="og:image" content="https://ramuza0113-sketch.github.io/boki2-store-support/flux/og-card.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FLUX - サイバー回路パズル / Cyber Circuit Puzzle" />
+  <meta name="twitter:description" content="光るネオン回路をつないで全マスを100%埋め尽くせ！App Store無料配信中＆ブラウザ体験版あり。" />
+  <meta name="twitter:image" content="https://ramuza0113-sketch.github.io/boki2-store-support/flux/og-card.png" />
+  <link rel="icon" type="image/png" href="./presskit/app-icon-1024.png" />
+  <link rel="apple-touch-icon" href="./presskit/app-icon-1024.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "FLUX - サイバー回路パズル",
+    "alternateName": "FLUX - Cyber Circuit Puzzle",
+    "applicationCategory": "GameApplication",
+    "genre": "Puzzle",
+    "operatingSystem": "iOS",
+    "url": "https://ramuza0113-sketch.github.io/boki2-store-support/flux/",
+    "installUrl": "https://apps.apple.com/app/id6852364137",
+    "image": "https://ramuza0113-sketch.github.io/boki2-store-support/flux/og-card.png",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "JPY"
+    },
+    "author": {
+      "@type": "Person",
+      "name": "Katsutoshi Hashimoto"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #07090f;
+      --surface: #0f1624;
+      --surface-2: #152035;
+      --border: rgba(0, 229, 255, 0.24);
+      --cyan: #00e5ff;
+      --mint: #00ffa3;
+      --rose: #ff2a6d;
+      --text: #edf6ff;
+      --muted: #93abc4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(0, 229, 255, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(255, 42, 109, 0.14), transparent 40%),
+        linear-gradient(rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+        var(--bg);
+      background-size: auto, auto, 44px 44px, 44px 44px, auto;
+      line-height: 1.65;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 20px 18px 64px; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .brand-mini { font-weight: 800; letter-spacing: 0.12em; color: var(--cyan); font-size: 14px; }
+    .lang-toggle {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hero {
+      background: linear-gradient(145deg, rgba(15, 22, 36, 0.94), rgba(11, 17, 29, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px 26px;
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 24px;
+      align-items: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+    .hero-icon {
+      width: 112px;
+      height: 112px;
+      border-radius: 24px;
+      box-shadow: 0 0 28px rgba(0, 229, 255, 0.35);
+      border: 1px solid rgba(0, 229, 255, 0.45);
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--mint);
+      background: rgba(0, 255, 163, 0.1);
+      border: 1px solid rgba(0, 255, 163, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(26px, 4.5vw, 38px); line-height: 1.2; }
+    .lead { margin: 0 0 20px; color: var(--muted); font-size: 15.5px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 15px;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(120deg, var(--cyan), var(--mint));
+      color: #041019;
+      box-shadow: 0 8px 24px rgba(0, 229, 255, 0.32);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 42, 109, 0.55);
+      color: #ffdbe6;
+    }
+    section { margin-top: 38px; }
+    h2 {
+      font-size: 20px;
+      margin: 0 0 14px;
+      padding-left: 12px;
+      border-left: 4px solid var(--cyan);
+    }
+    .shots {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(150px, 1fr));
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .shots img {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: block;
+      background: #0b101b;
+    }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .feat {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .feat strong { display: block; color: var(--cyan); margin-bottom: 4px; font-size: 15px; }
+    .feat p { margin: 0; color: var(--muted); font-size: 13.5px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      vertical-align: top;
+    }
+    th { width: 32%; color: var(--cyan); font-weight: 700; }
+    td { color: var(--text); word-break: break-all; }
+    td a { color: var(--mint); }
+    .dl-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .dl-pill {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .dl-pill:hover { border-color: var(--cyan); }
+    .note {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #c8f7e4;
+      background: rgba(0, 255, 163, 0.08);
+      border: 1px solid rgba(0, 255, 163, 0.25);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    footer {
+      margin-top: 42px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer a { color: var(--cyan); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    [data-lang="en"] .ja { display: none; }
+    [data-lang="ja"] .en { display: none; }
+    @media (max-width: 640px) {
+      .hero { grid-template-columns: 1fr; text-align: center; justify-items: center; padding: 26px 18px; }
+      .cta-row { justify-content: center; }
+      .shots { grid-template-columns: repeat(5, 190px); }
+    }
+  </style>
+</head>
+<body data-lang="ja">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand-mini">FLUX // OFFICIAL SITE &amp; PRESS KIT</div>
+      <button class="lang-toggle" id="lang-switch" type="button">English / 日本語</button>
+    </div>
+
+    <header class="hero">
+      <img class="hero-icon" src="./presskit/app-icon-1024.png" alt="FLUX App Icon" />
+      <div>
+        <span class="eyebrow">
+          <span class="ja">App Store 無料配信中</span>
+          <span class="en">Free on iOS App Store</span>
+        </span>
+        <h1>
+          <span class="ja">FLUX — サイバー回路パズル</span>
+          <span class="en">FLUX — Cyber Circuit Puzzle</span>
+        </h1>
+        <p class="lead">
+          <span class="ja">光るネオン回路をスワイプでつなぎ、全マスを100%埋め尽くす爽快サイバーパズル。インストール不要のブラウザ体験版も公開中です。</span>
+          <span class="en">Swipe to connect glowing neon circuits and fill 100% of the matrix. Built for iPhone &amp; iPad with an instant browser trial.</span>
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://apps.apple.com/app/id6852364137" target="_blank" rel="noopener">
+            <span class="ja"> App Store で無料ダウンロード</span>
+            <span class="en"> Download on the App Store</span>
+          </a>
+          <a class="btn btn-secondary" href="../try-flux/?v=2">
+            <span class="ja">ブラウザで今すぐ体験（無料）</span>
+            <span class="en">Play Instant Web Trial</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <section>
+      <h2>
+        <span class="ja">スクリーンショット</span>
+        <span class="en">Screenshots</span>
+      </h2>
+      <div class="shots ja">
+        <img src="./presskit/ja/01_cyber_puzzle.png" alt="FLUX ゲーム画面" loading="lazy" />
+        <img src="./presskit/ja/02_stages_daily.png" alt="FLUX ステージとデイリー" loading="lazy" />
+        <img src="./presskit/ja/03_time_rush_synth.png" alt="FLUX 60秒タイムラッシュ" loading="lazy" />
+        <img src="./presskit/ja/04_stage_maker.png" alt="FLUX ステージメーカー" loading="lazy" />
+        <img src="./presskit/ja/05_themes_pro.png" alt="FLUX 4テーマ" loading="lazy" />
+      </div>
+      <div class="shots en">
+        <img src="./presskit/en/01_cyber_puzzle.png" alt="FLUX Gameplay" loading="lazy" />
+        <img src="./presskit/en/02_stages_daily.png" alt="FLUX Stages and Daily Challenge" loading="lazy" />
+        <img src="./presskit/en/03_time_rush_synth.png" alt="FLUX 60s Time Rush" loading="lazy" />
+        <img src="./presskit/en/04_stage_maker.png" alt="FLUX Stage Maker" loading="lazy" />
+        <img src="./presskit/en/05_themes_pro.png" alt="FLUX 4 Themes" loading="lazy" />
+      </div>
+    </section>
+
+    <section>
+      <h2>
+        <span class="ja">主な特徴</span>
+        <span class="en">Key Features</span>
+      </h2>
+      <div class="features">
+        <div class="feat">
+          <strong><span class="ja">全マス100%同期ルール</span><span class="en">100% Matrix Sync</span></strong>
+          <p><span class="ja">同じ色の端子をつなぎながら空きマスをゼロに。全20ステージにロック・リレー・カラーリレーを収録。</span><span class="en">Link matching neon terminals while filling every tile across 20 stages with Locks and Relays.</span></p>
+        </div>
+        <div class="feat">
+          <strong><span class="ja">DAILY &amp; 60秒 TIME RUSH</span><span class="en">Daily &amp; 60s Time Rush</span></strong>
+          <p><span class="ja">毎日世界共通の日替わり問題と、クリアごとに+8秒回復するスリル満点のタイムアタックを搭載。</span><span class="en">Play date-seeded global Daily puzzles and a 60s Time Rush where every clear adds +8 seconds.</span></p>
+        </div>
+        <div class="feat">
+          <strong><span class="ja">STAGE MAKER &amp; 共有</span><span class="en">Stage Maker &amp; Community</span></strong>
+          <p><span class="ja">自分で問題を作って検証クリアし、世界ランキング＆URL共有で世界中のプレイヤーへ公開できます。</span><span class="en">Create, verify, and publish custom puzzles to the global community with instant share links.</span></p>
+        </div>
+        <div class="feat">
+          <strong><span class="ja">4テーマ＆生成BGM・9言語</span><span class="en">4 Themes, Synth BGM &amp; 9 Languages</span></strong>
+          <p><span class="ja">見た目と専用BGMが切り替わる4テーマを収録。日・英・韓・中（繁/簡）・独・仏・西・葡に対応。</span><span class="en">Switch visuals and adaptive synth BGM across 4 themes. Localized in 9 languages.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="presskit">
+      <h2>
+        <span class="ja">プレスキット（メディア・配信者様向け）</span>
+        <span class="en">Press Kit (Media &amp; Creators)</span>
+      </h2>
+      <div class="card">
+        <table>
+          <tr><th><span class="ja">タイトル</span><span class="en">Title</span></th><td>FLUX - サイバー回路パズル / FLUX - Cyber Circuit Puzzle</td></tr>
+          <tr><th><span class="ja">ジャンル</span><span class="en">Genre</span></th><td><span class="ja">サイバー回路パズル / 脳トレ</span><span class="en">Puzzle / Brain Training</span></td></tr>
+          <tr><th><span class="ja">配信日</span><span class="en">Release Date</span></th><td>2026-12-29</td></tr>
+          <tr><th><span class="ja">価格</span><span class="en">Price</span></th><td><span class="ja">基本無料（広告オフ買い切り PRO ¥480）</span><span class="en">Free-to-play (Optional one-time PRO pass to remove ads)</span></td></tr>
+          <tr><th><span class="ja">対応OS</span><span class="en">Platform</span></th><td>iOS / iPadOS（9言語対応） / Web Trial</td></tr>
+          <tr><th><span class="ja">開発者</span><span class="en">Developer</span></th><td>Katsutoshi Hashimoto</td></tr>
+          <tr><th><span class="ja">連絡先</span><span class="en">Contact</span></th><td><a href="mailto:ramuza0113@gmail.com">ramuza0113@gmail.com</a></td></tr>
+          <tr><th>App Store URL</th><td><a href="https://apps.apple.com/app/id6852364137">https://apps.apple.com/app/id6852364137</a></td></tr>
+          <tr><th><span class="ja">Web体験版 URL</span><span class="en">Web Trial URL</span></th><td><a href="https://ramuza0113-sketch.github.io/boki2-store-support/try-flux/">https://ramuza0113-sketch.github.io/boki2-store-support/try-flux/</a></td></tr>
+        </table>
+
+        <div class="dl-list">
+          <a class="dl-pill" href="./presskit/app-icon-1024.png" download>⬇ App Icon (1024×1024)</a>
+          <a class="dl-pill" href="./og-card.png" download>⬇ OGP Banner (1200×630)</a>
+          <a class="dl-pill" href="./presskit/ja/01_cyber_puzzle.png" download>⬇ Screenshot JA #1</a>
+          <a class="dl-pill" href="./presskit/ja/03_time_rush_synth.png" download>⬇ Screenshot JA #3</a>
+          <a class="dl-pill" href="./presskit/en/01_cyber_puzzle.png" download>⬇ Screenshot EN #1</a>
+          <a class="dl-pill" href="./presskit/en/03_time_rush_synth.png" download>⬇ Screenshot EN #3</a>
+        </div>
+
+        <div class="note">
+          <span class="ja">【掲載・配信ガイドライン】記事掲載・SNS紹介・プレイ動画投稿および配信の収益化は、事前のご連絡なしでどなたでもご自由に行っていただけます。素材はご自由にトリミング・サムネイル利用ください。</span>
+          <span class="en">[Media &amp; Streaming Policy] Articles, social posts, gameplay videos, and monetized livestreams are freely permitted without prior notice. Press assets may be resized or used in thumbnails.</span>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <a href="./support.html"><span class="ja">サポート</span><span class="en">Support</span></a>
+      <a href="./privacy-policy.html"><span class="ja">プライバシーポリシー</span><span class="en">Privacy Policy</span></a>
+      <a href="./terms.html"><span class="ja">利用規約</span><span class="en">Terms of Service</span></a>
+      <a href="https://ramuza0113-sketch.github.io/"><span class="ja">開発者トップ</span><span class="en">Developer Home</span></a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var body = document.body;
+      var isJa = (navigator.language || 'ja').toLowerCase().indexOf('ja') === 0;
+      body.setAttribute('data-lang', isJa ? 'ja' : 'en');
+      document.getElementById('lang-switch').addEventListener('click', function () {
+        var cur = body.getAttribute('data-lang');
+        body.setAttribute('data-lang', cur === 'ja' ? 'en' : 'ja');
+      });
+    })();
+  </script>
+</body>
+</html>
